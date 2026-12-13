@@ -1,3 +1,6 @@
+DirectoryIndex index.php index.html
+Options -Indexes -MultiViews
+
 <Files ".env">
     Order Allow,Deny
     Deny from all
@@ -39,7 +42,6 @@
     ExpiresDefault "access plus 2 days"
 </IfModule>
 
-Options -MultiViews
 RewriteEngine On
 
 # Protect internal application & sensitive directories from direct browsing
