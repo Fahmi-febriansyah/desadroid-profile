@@ -10,7 +10,7 @@ class ServiceController extends Controller
     {
         $services = Service::getAll();
         $serviceFeatures = Service::getDefaultFeatures();
-        $canonical = $this->request->getScheme() . '://' . $this->request->getHost() . $this->request->getBaseDir() . '/layanan';
+        $canonical = $this->request->getScheme() . '://' . $this->request->getHost() . $this->request->getBaseDirUrl() . '/layanan';
 
         $this->render('services/index', [
             'pageTitle' => 'Layanan IT & Jasa Pembuatan Web Bogor — Desadroid',

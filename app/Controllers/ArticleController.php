@@ -13,7 +13,7 @@ class ArticleController extends Controller
         $featured = !empty($articles) ? $articles[0] : null;
         $rest = !empty($articles) ? array_slice($articles, 1) : [];
 
-        $canonical = $this->request->getScheme() . '://' . $this->request->getHost() . $this->request->getBaseDir() . '/artikel';
+        $canonical = $this->request->getScheme() . '://' . $this->request->getHost() . $this->request->getBaseDirUrl() . '/artikel';
 
         $this->render('articles/index', [
             'pageTitle' => 'Blog & Artikel Teknologi — Desadroid IT Consultant Bogor',
@@ -50,20 +50,14 @@ class ArticleController extends Controller
 
         $scheme = $this->request->getScheme();
         $host = $this->request->getHost();
-        $baseDir = $this->request->getBaseDir();
-        $canonical = $scheme . '://' . $host . $baseDir . '/artikel/' . rawurlencode($article['slug']);
+        $baseDirUrl = $this->request->getBaseDirUrl();
+        $canonical = $scheme . '://' . $host . $baseDirUrl . '/artikel/' . rawurlencode($article['slug']);
 
         // Resolve hero image
         if (!empty($article['featured_image'])) {
             $imgPath = $article['featured_image'];
-            if (strpos($imgPath, 'http') === 0) {
-                $heroImg = $imgPath;
-            } else {
-                $imgPath = ltrim($imgPath, '/');
-                $parts = explode('/', $imgPath);
-                $encodedParts = array_map('rawurlencode', $parts);
-                $heroImg = $scheme . '://' . $host . $baseDir . '/' . implode('/', $encodedParts);
-            }
+            $assetPath = \App\Core\View::asset($imgPath);
+            $heroImg = (strpos($assetPath, 'http') === 0) ? $assetPath : $scheme . '://' . $host . $assetPath;
         } else {
             $heroImg = 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=1200&q=80';
         }
@@ -71,8 +65,8 @@ class ArticleController extends Controller
         $readingTime = max(1, round(str_word_count(strip_tags($article['content'] ?? '')) / 200));
 
         $this->render('articles/detail', [
-            'pageTitle' => htmlspecialchars($article['title']) . ' — Desadroid',
-            'metaDescription' => htmlspecialchars($article['excerpt'] ?? ''),
+            'pageTitle' => $article['title'] . ' — Desadroid',
+            'metaDescription' => $article['excerpt'] ?? '',
             'metaImage' => $heroImg,
             'heroImg' => $heroImg,
             'canonical' => $canonical,

@@ -48,15 +48,15 @@ RewriteRule ^(app|config|vendor)/.*$ - [F,L]
 # Ignore the psikologi directory completely
 RewriteRule ^psikologi(/.*)?$ - [L]
 
-# Admin Panel pretty URLs (bypass front controller)
-RewriteRule ^admin/?$ admin/index.php [L,QSA]
-RewriteRule ^admin/([^/]+)/?$ admin/$1.php [L,QSA]
-RewriteRule ^admin/([^/]+)/([^/]+)/?$ admin/$1/$2.php [L,QSA]
-
 # Don't rewrite existing physical files or directories
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
+
+# Admin Panel pretty URLs (bypass front controller)
+RewriteRule ^admin/?$ admin/index.php [L,QSA]
+RewriteRule ^admin/([^/]+)/?$ admin/$1.php [L,QSA]
+RewriteRule ^admin/([^/]+)/([^/]+)/?$ admin/$1/$2.php [L,QSA]
 
 # Front Controller: Route all public requests through index.php
 RewriteRule ^(.*)$ index.php [QSA,L]

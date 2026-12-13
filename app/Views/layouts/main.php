@@ -4,7 +4,7 @@
  * Variables available:
  * - $content: rendered view content
  * - $pageTitle, $metaDescription, $metaKeywords, $metaImage, $canonical, $metaRobots, $ogType
- * - $baseDir, $baseDirUrl, $csrf_token
+ * - $baseDir, $baseDirUrl, $csrf_token, $assetUrl
  */
 
 $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
@@ -15,11 +15,11 @@ if (empty($pageTitle)) {
 }
 
 if (empty($metaDescription)) {
-    $metaDescription = 'Desadroid — IT consultant dan agensi pembuatan website modern terpercaya di Bogor. Merancang website berkelas tinggi, aplikasi mobile, dan solusi software scalable.';
+    $metaDescription = 'Desadroid — IT consultant dan agensi pembuatan website modern terpercaya di Bogor. Merancang website berkelas tinggi, aplikasi mobile, solusi IoT, dan software scalable.';
 }
 
 if (empty($metaKeywords)) {
-    $metaKeywords = 'it consultant bogor, jasa pembuatan web bogor, konsultan it bogor, web developer bogor, jasa website bogor, software house bogor, pembuatan aplikasi bogor, desadroid';
+    $metaKeywords = 'it consultant bogor, jasa pembuatan web bogor, konsultan it bogor, web developer bogor, jasa website bogor, software house bogor, pembuatan aplikasi bogor, solusi iot bogor, desadroid';
 }
 
 if (empty($canonical)) {
@@ -27,15 +27,15 @@ if (empty($canonical)) {
     $canonical = $scheme . '://' . $host . $requestUri;
 }
 
-$fullMetaImage = '';
 if (!empty($metaImage)) {
     if (strpos($metaImage, 'http') === 0) {
         $fullMetaImage = $metaImage;
     } else {
-        $fullMetaImage = $scheme . '://' . $host . $baseDir . '/' . ltrim($metaImage, '/');
+        $imgPath = \App\Core\View::asset($metaImage);
+        $fullMetaImage = $scheme . '://' . $host . $imgPath;
     }
 } else {
-    $fullMetaImage = $scheme . '://' . $host . $baseDir . '/src/img/DESADROID.jpg';
+    $fullMetaImage = $scheme . '://' . $host . ($baseDirUrl ?: '') . '/src/img/DESADROID.jpg';
 }
 
 $robotsContent = $metaRobots ?? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
@@ -45,6 +45,24 @@ $cssVersion = file_exists($cssPath) ? filemtime($cssPath) : '1.0';
 $jsPath = $rootPath . '/src/js/main.js';
 $jsVersion = file_exists($jsPath) ? filemtime($jsPath) : '1.0';
 $iconPath = htmlspecialchars(($baseDirUrl ?: '') . '/src/icon/icon.png');
+
+// Tema v2 berlaku untuk semua halaman publik (bisa dioverride per-halaman)
+$bodyClass = $bodyClass ?? 'home-v2';
+$extraCss = $extraCss ?? ['src/css/home.css'];
+
+// Penanda menu aktif
+$rawReqPath = trim(rawurldecode((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH)), '/');
+$rawBasePath = trim((string)($baseDir ?? ''), '/');
+$relPath = $rawReqPath;
+if ($rawBasePath !== '' && stripos($relPath, $rawBasePath) === 0) {
+    $relPath = trim(substr($relPath, strlen($rawBasePath)), '/');
+}
+$navIs = function (string $slug) use ($relPath): string {
+    if ($slug === '') {
+        return $relPath === '' ? ' class="active" aria-current="page"' : '';
+    }
+    return preg_match('#^' . preg_quote($slug, '#') . '(/|$)#', $relPath) ? ' class="active" aria-current="page"' : '';
+};
 ?>
 <!DOCTYPE html>
 <html lang="id" prefix="og: https://ogp.me/ns#">
@@ -52,7 +70,7 @@ $iconPath = htmlspecialchars(($baseDirUrl ?: '') . '/src/icon/icon.png');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    
+
     <!-- Primary SEO Meta Tags -->
     <title><?= htmlspecialchars($pageTitle) ?></title>
     <meta name="description" content="<?= htmlspecialchars($metaDescription) ?>">
@@ -102,10 +120,15 @@ $iconPath = htmlspecialchars(($baseDirUrl ?: '') . '/src/icon/icon.png');
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="dns-prefetch" href="//fonts.googleapis.com">
     <link rel="dns-prefetch" href="//embed.tawk.to">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
     <!-- CSS Stylesheet -->
     <link rel="stylesheet" href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/src/css/style.css?v=' . $cssVersion) ?>">
+    <?php foreach ((array)($extraCss ?? []) as $extraCssFile):
+        $extraCssPath = $rootPath . '/' . ltrim($extraCssFile, '/');
+        $extraCssVer = file_exists($extraCssPath) ? filemtime($extraCssPath) : '1.0'; ?>
+    <link rel="stylesheet" href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/' . ltrim($extraCssFile, '/') . '?v=' . $extraCssVer) ?>">
+    <?php endforeach; ?>
 
     <!-- Structured Data: Schema.org JSON-LD -->
     <script type="application/ld+json">
@@ -124,7 +147,7 @@ $iconPath = htmlspecialchars(($baseDirUrl ?: '') . '/src/icon/icon.png');
           "url": "https://desadroid.shop/",
           "logo": "https://desadroid.shop/src/icon/icon.png",
           "image": "https://desadroid.shop/src/img/DESADROID.jpg",
-          "description": "Konsultan IT profesional dan penyedia jasa pembuatan website modern, aplikasi mobile, serta arsitektur sistem digital scalable di Bogor.",
+          "description": "Konsultan IT profesional dan penyedia jasa pembuatan website modern, aplikasi mobile, solusi IoT, serta arsitektur sistem digital scalable di Bogor.",
           "telephone": "+6289669709021",
           "email": "consulting@desadroid.shop",
           "priceRange": "$$",
@@ -186,6 +209,14 @@ $iconPath = htmlspecialchars(($baseDirUrl ?: '') . '/src/icon/icon.png');
                 "@type": "Offer",
                 "itemOffered": {
                   "@type": "Service",
+                  "name": "Solusi IoT & Monitoring",
+                  "description": "Pengembangan sistem Internet of Things: integrasi sensor dan mikrokontroler, dashboard monitoring real-time, serta notifikasi otomatis."
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
                   "name": "UI/UX & Desain Sistem Digital",
                   "description": "Perancangan antarmuka pengguna (UI/UX) berbasis riset mendalam untuk memaksimalkan konversi bisnis."
                 }
@@ -207,18 +238,18 @@ $iconPath = htmlspecialchars(($baseDirUrl ?: '') . '/src/icon/icon.png');
     }
     </script>
 </head>
-<body>
+<body class="<?= htmlspecialchars($bodyClass ?? '') ?>">
     <!-- Navbar Header -->
     <header class="navbar">
         <div class="container">
-            <div class="logo"><a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/') ?>">desadroid</a></div>
+            <div class="logo"><a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/') ?>" aria-label="Desadroid — Beranda"><img class="logo-mark" src="<?= $iconPath ?>" alt="" width="36" height="36"><span class="logo-text">desa<b>droid</b></span></a></div>
             <nav class="nav-links">
-                <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/#home') ?>">Beranda</a>
-                <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/tentang') ?>">Tentang</a>
-                <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/layanan') ?>">Layanan</a>
+                <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/') ?>"<?= $navIs('') ?>>Beranda</a>
+                <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/tentang') ?>"<?= $navIs('tentang') ?>>Tentang</a>
+                <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/layanan') ?>"<?= $navIs('layanan') ?>>Layanan</a>
                 <a href="https://project.desadroid.shop" target="_blank" rel="noopener">Proyek</a>
-                <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/artikel') ?>">Artikel</a>
-                <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/kontak') ?>">Kontak</a>
+                <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/artikel') ?>"<?= $navIs('artikel') ?>>Artikel</a>
+                <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/kontak') ?>"<?= $navIs('kontak') ?>>Kontak</a>
             </nav>
             <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/kontak') ?>" class="btn primary hire-btn">Hubungi Kami</a>
             <button class="menu-toggle" aria-label="Buka menu"><span></span><span></span><span></span></button>
@@ -236,12 +267,18 @@ $iconPath = htmlspecialchars(($baseDirUrl ?: '') . '/src/icon/icon.png');
         <div class="container">
             <div class="footer-content">
                 <div class="footer-section about">
-                    <div class="logo mb-2" style="font-size: 1.5rem;"><a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/') ?>">desadroid</a></div>
-                    <p>Studio Teknologi &amp; IT Consultant profesional berbasis di Bogor. Kami merancang website modern, aplikasi mobile berkinerja tinggi, dan sistem kustom yang siap mengakselerasi skala bisnis Anda.</p>
+                    <div class="logo mb-2" style="font-size: 1.5rem;"><a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/') ?>" aria-label="Desadroid — Beranda"><img class="logo-mark" src="<?= $iconPath ?>" alt="" width="34" height="34"><span class="logo-text">desa<b>droid</b></span></a></div>
+                    <p>Studio Teknologi &amp; IT Consultant profesional berbasis di Bogor. Kami merancang website modern, aplikasi mobile berkinerja tinggi, solusi IoT, dan sistem kustom untuk bisnismu.</p>
                     <div class="social">
-                        <a href="https://github.com/Fahmi-febriansyah" aria-label="GitHub" class="social-link" target="_blank" rel="noopener">GitHub</a>
-                        <a href="https://www.linkedin.com/in/fahmifebriansyah/" aria-label="LinkedIn" class="social-link" target="_blank" rel="noopener">LinkedIn</a>
-                        <a href="https://www.instagram.com/desadroiditconsultant/" aria-label="Instagram" class="social-link" target="_blank" rel="noopener">Instagram</a>
+                        <a href="https://github.com/Fahmi-febriansyah" aria-label="GitHub Desadroid" title="GitHub" class="social-link" target="_blank" rel="noopener">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.04 11.04 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+                        </a>
+                        <a href="https://www.linkedin.com/in/fahmifebriansyah/" aria-label="LinkedIn Desadroid" title="LinkedIn" class="social-link" target="_blank" rel="noopener">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                        </a>
+                        <a href="https://www.instagram.com/desadroiditconsultant/" aria-label="Instagram Desadroid" title="Instagram" class="social-link" target="_blank" rel="noopener">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                        </a>
                     </div>
                 </div>
                 <div class="footer-section">
@@ -261,6 +298,7 @@ $iconPath = htmlspecialchars(($baseDirUrl ?: '') . '/src/icon/icon.png');
                         <li><a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/layanan') ?>">Pengembangan Aplikasi Mobile</a></li>
                         <li><a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/layanan') ?>">Desain UI/UX &amp; Prototyping</a></li>
                         <li><a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/layanan') ?>">Konsultasi IT &amp; Cloud Architecture</a></li>
+                        <li><a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/layanan') ?>">Solusi IoT &amp; Monitoring</a></li>
                     </ul>
                 </div>
                 <div class="footer-section">

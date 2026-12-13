@@ -38,17 +38,15 @@ abstract class Controller
 
     protected function back(string $anchor = '', array $params = []): void
     {
-        $ref = $_SERVER['HTTP_REFERER'] ?? ($this->request->getBaseDir() ?: '/');
-        $parts = explode('?', $ref);
-        $cleanRef = $parts[0];
-        
+        $ref = $_SERVER['HTTP_REFERER'] ?? ($this->request->getBaseDirUrl() ?: '/');
+        $cleanRef = strtok($ref, '?#') ?: '/';
+
         $url = $cleanRef;
-        if ($anchor && strpos($cleanRef, '#') === false) {
-            $url .= (strpos($anchor, '#') === 0 ? '' : '#') . $anchor;
-        }
-        
         if (!empty($params)) {
-            $url .= (strpos($url, '?') === false ? '?' : '&') . http_build_query($params);
+            $url .= '?' . http_build_query($params);
+        }
+        if ($anchor) {
+            $url .= (strpos($anchor, '#') === 0 ? '' : '#') . $anchor;
         }
 
         $this->redirect($url);

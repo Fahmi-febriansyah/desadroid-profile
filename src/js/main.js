@@ -4,16 +4,36 @@
 
 /* ── Scroll Reveal (replaces AOS) ── */
 const revealEls = document.querySelectorAll('[data-reveal]');
-const revealObs = new IntersectionObserver((entries)=>{
-    entries.forEach((e,i)=>{
-        if(e.isIntersecting){
-            const d = e.target.dataset.revealDelay||0;
-            setTimeout(()=>e.target.classList.add('revealed'), Number(d));
+const revealNow = (el) => {
+    if (el.classList.contains('revealed')) return;
+    const d = el.dataset.revealDelay || 0;
+    setTimeout(() => el.classList.add('revealed'), Number(d));
+};
+const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+        if (e.isIntersecting) {
+            revealNow(e.target);
             revealObs.unobserve(e.target);
         }
     });
-},{threshold:0.12, rootMargin:'0px 0px -40px 0px'});
-revealEls.forEach(el=>revealObs.observe(el));
+}, { threshold: 0.01, rootMargin: '0px 0px 80px 0px' });
+revealEls.forEach(el => revealObs.observe(el));
+
+// Pastikan elemen di atas / dalam viewport saat load atau fast-scroll tidak pernah tertahan tersembunyi
+const checkVisibleReveals = () => {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    revealEls.forEach(el => {
+        if (el.classList.contains('revealed')) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top < vh + 100) {
+            revealNow(el);
+            revealObs.unobserve(el);
+        }
+    });
+};
+window.addEventListener('scroll', checkVisibleReveals, { passive: true });
+window.addEventListener('load', checkVisibleReveals);
+setTimeout(checkVisibleReveals, 300);
 
 /* ── Staggered cards ── */
 document.querySelectorAll('.card, .project, .project-card, .blog-card, .testimonial-card, .step, .stat, .related-card, .articles article').forEach((c,i)=>{

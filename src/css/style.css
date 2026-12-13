@@ -1568,3 +1568,7 @@ section{padding:80px 0}
     .error-actions .btn{width: 100%; justify-content: center;}
 }
 
+
+/* Logo mark: disembunyikan secara default, ditampilkan oleh tema v2 (home.css) */
+.logo-mark{display:none}
+

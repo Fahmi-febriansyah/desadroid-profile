@@ -7,7 +7,7 @@ class AboutController extends Controller
 {
     public function index(): void
     {
-        $canonical = $this->request->getScheme() . '://' . $this->request->getHost() . $this->request->getBaseDir() . '/tentang';
+        $canonical = $this->request->getScheme() . '://' . $this->request->getHost() . $this->request->getBaseDirUrl() . '/tentang';
 
         $this->render('about/index', [
             'pageTitle' => 'Tentang Kami — Desadroid IT Consultant & Web Studio Bogor',

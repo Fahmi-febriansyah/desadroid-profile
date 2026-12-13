@@ -1,132 +1,115 @@
-<!-- Page Header -->
-<section class="alist-header">
-    <div class="container">
-        <nav class="alist-breadcrumb">
-            <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/') ?>">Beranda</a>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-            <span>Artikel</span>
-        </nav>
-        <div class="alist-header-inner">
-            <div>
-                <h1 class="alist-title">Blog <span>&</span> Artikel</h1>
-                <p class="alist-subtitle">Panduan, insight, dan perspektif dari tim Desadroid tentang dunia teknologi dan pengembangan digital.</p>
-            </div>
-            <div class="alist-header-meta">
-                <div class="alist-meta-item">
-                    <strong><?= count($articles) ?></strong>
-                    <span>Artikel</span>
-                </div>
-                <div class="alist-meta-item">
-                    <strong><?= count($categories) - 1 ?></strong>
-                    <span>Topik</span>
-                </div>
-            </div>
-        </div>
+<?php include __DIR__ . '/../partials/icons.php'; ?>
+
+<!-- ============ HERO HALAMAN ============ -->
+<section class="hx-page-hero">
+    <div class="hx-blob hx-blob-a" aria-hidden="true"></div>
+    <div class="hx-blob hx-blob-b" aria-hidden="true"></div>
+    <div class="hx-container hx-page-hero-inner">
+        <nav class="hx-crumbs" aria-label="Breadcrumb"><a href="<?= $e($b . '/') ?>">Beranda</a><?= $i('chevron', 14) ?><span>Artikel</span></nav>
+        <span class="hx-kicker">Catatan &amp; wawasan</span>
+        <h1>Belajar bareng seputar <span class="hx-mark">teknologi</span> &amp; bisnis digital.</h1>
+        <p class="hx-lead">Panduan praktis, insight arsitektur sistem, hingga tips membangun website, aplikasi, dan solusi IoT dengan bahasa yang ringan dan mudah dipraktikkan.</p>
+
+        <dl class="hx-stats hx-stats-compact">
+            <div><dt><?= count($articles) ?></dt><dd>Artikel terbit</dd></div>
+            <div><dt><?= max(0, count($categories) - 1) ?></dt><dd>Topik pembahasan</dd></div>
+        </dl>
     </div>
 </section>
 
 <?php if ($featured): ?>
 <?php
-    $fUrl  = ($baseDirUrl ?: '') . '/artikel/' . rawurlencode($featured['slug']);
-    $fImg  = !empty($featured['featured_image'])
-           ? (preg_match('/^https?:\/\//', $featured['featured_image']) ? $featured['featured_image'] : ($baseDirUrl ?: '') . '/' . ltrim($featured['featured_image'], '/'))
-           : "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=1200&q=80";
+    $fUrl = $b . '/artikel/' . rawurlencode($featured['slug']);
+    $fImg = !empty($featured['featured_image']) ? $assetUrl($featured['featured_image']) : '';
 ?>
-<!-- Featured Article -->
-<section class="alist-featured-wrap">
-    <div class="container">
-        <div class="alist-featured">
-            <a href="<?= htmlspecialchars($fUrl) ?>" class="alist-featured-img">
-                <img src="<?= htmlspecialchars($fImg) ?>" alt="<?= htmlspecialchars($featured['title']) ?>" loading="lazy">
-                <span class="alist-featured-badge">Artikel Unggulan</span>
+<!-- ============ ARTIKEL UNGGULAN ============ -->
+<section class="hx-section hx-articles-featured-sec">
+    <div class="hx-container">
+        <article class="hx-featured-article" data-reveal>
+            <a href="<?= $e($fUrl) ?>" class="hx-featured-thumb tone-bg-0">
+                <span class="hx-thumb-mark" aria-hidden="true"><?= $i('book', 44) ?></span>
+                <?php if ($fImg): ?>
+                <img src="<?= $e($fImg) ?>" alt="<?= $e($featured['title']) ?>" loading="lazy" onerror="this.remove()">
+                <?php endif; ?>
+                <span class="hx-badge hx-badge-amber">Artikel Unggulan</span>
             </a>
-            <div class="alist-featured-body">
-                <span class="alist-card-cat"><?= htmlspecialchars($featured['category']) ?></span>
-                <h2 class="alist-featured-title">
-                    <a href="<?= htmlspecialchars($fUrl) ?>"><?= htmlspecialchars($featured['title']) ?></a>
-                </h2>
-                <p class="alist-featured-desc"><?= htmlspecialchars(mb_strimwidth($featured['excerpt'] ?? '', 0, 180, '…')) ?></p>
-                <div class="alist-card-meta">
+            <div class="hx-featured-body">
+                <span class="hx-kicker"><?= $e($featured['category']) ?></span>
+                <h2><a href="<?= $e($fUrl) ?>"><?= $e($featured['title']) ?></a></h2>
+                <p><?= $e(mb_strimwidth($featured['excerpt'] ?? '', 0, 200, '…')) ?></p>
+                <div class="hx-meta">
                     <span><?= date('d M Y', strtotime($featured['published_date'])) ?></span>
-                    <span class="dot">·</span>
-                    <span><?= htmlspecialchars($featured['read_time'] ?? '5') ?> menit baca</span>
+                    <span class="hx-dot"></span>
+                    <span><?= $e($featured['read_time'] ?? '5') ?> menit baca</span>
                 </div>
-                <a href="<?= htmlspecialchars($fUrl) ?>" class="alist-btn-read">
-                    Baca Artikel
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                <a href="<?= $e($fUrl) ?>" class="hx-btn hx-btn-primary hx-btn-sm">
+                    <span>Baca Artikel</span><?= $i('arrow', 16) ?>
                 </a>
             </div>
-        </div>
+        </article>
     </div>
 </section>
 <?php endif; ?>
 
-<!-- Article Grid -->
-<section class="alist-section">
-    <div class="container">
-
-        <!-- Category Filter -->
+<!-- ============ DAFTAR ARTIKEL ============ -->
+<section class="hx-section hx-articles-list">
+    <div class="hx-container">
         <?php if (count($categories) > 2): ?>
-        <div class="alist-filter">
+        <div class="hx-filter-row" role="group" aria-label="Filter kategori artikel">
             <?php foreach ($categories as $cat): ?>
-            <button class="alist-filter-btn <?= $cat === 'Semua' ? 'active' : '' ?>" data-filter="<?= htmlspecialchars($cat) ?>">
-                <?= htmlspecialchars($cat) ?>
+            <button type="button" class="hx-filter-btn <?= $cat === 'Semua' ? 'active' : '' ?>" data-filter="<?= $e($cat) ?>">
+                <?= $e($cat) ?>
             </button>
             <?php endforeach; ?>
         </div>
         <?php endif; ?>
 
         <?php if (!empty($rest)): ?>
-        <div class="alist-grid" id="alist-grid">
-            <?php foreach ($rest as $article): ?>
-            <?php
-                $aUrl = ($baseDirUrl ?: '') . '/artikel/' . rawurlencode($article['slug']);
-                $aImg = !empty($article['featured_image'])
-                      ? (preg_match('/^https?:\/\//', $article['featured_image']) ? $article['featured_image'] : ($baseDirUrl ?: '') . '/' . ltrim($article['featured_image'], '/'))
-                      : "https://images.unsplash.com/photo-1542435503-ec7b0f197a62?w=600&q=80";
+        <div class="hx-article-grid" id="alist-grid">
+            <?php foreach ($rest as $ai => $article):
+                $aUrl = $b . '/artikel/' . rawurlencode($article['slug']);
+                $aImg = !empty($article['featured_image']) ? $assetUrl($article['featured_image']) : '';
             ?>
-            <article class="alist-card" data-reveal data-cat="<?= htmlspecialchars($article['category']) ?>">
-                <a href="<?= htmlspecialchars($aUrl) ?>" class="alist-card-thumb">
-                    <img src="<?= htmlspecialchars($aImg) ?>" alt="<?= htmlspecialchars($article['title']) ?>" loading="lazy">
-                    <span class="alist-card-cat"><?= htmlspecialchars($article['category']) ?></span>
+            <article class="hx-article" data-reveal data-cat="<?= $e($article['category']) ?>">
+                <a href="<?= $e($aUrl) ?>" class="hx-article-thumb tone-bg-<?= ($ai + 1) % 3 ?>">
+                    <span class="hx-thumb-mark" aria-hidden="true"><?= $i('book', 36) ?></span>
+                    <?php if ($aImg): ?>
+                    <img src="<?= $e($aImg) ?>" alt="<?= $e($article['title']) ?>" loading="lazy" onerror="this.remove()">
+                    <?php endif; ?>
+                    <span class="hx-badge"><?= $e($article['category']) ?></span>
                 </a>
-                <div class="alist-card-body">
-                    <div class="alist-card-meta">
+                <div class="hx-article-body">
+                    <div class="hx-meta">
                         <span><?= date('d M Y', strtotime($article['published_date'])) ?></span>
-                        <span class="dot">·</span>
-                        <span><?= htmlspecialchars($article['read_time'] ?? '5') ?> mnt</span>
+                        <span class="hx-dot"></span>
+                        <span><?= $e($article['read_time'] ?? '5') ?> menit baca</span>
                     </div>
-                    <h3 class="alist-card-title">
-                        <a href="<?= htmlspecialchars($aUrl) ?>"><?= htmlspecialchars($article['title']) ?></a>
-                    </h3>
-                    <p class="alist-card-desc"><?= htmlspecialchars(mb_strimwidth($article['excerpt'] ?? '', 0, 100, '…')) ?></p>
-                    <a href="<?= htmlspecialchars($aUrl) ?>" class="alist-card-link">
-                        Baca Selengkapnya
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                    </a>
+                    <h3><a href="<?= $e($aUrl) ?>"><?= $e($article['title']) ?></a></h3>
+                    <p><?= $e(mb_strimwidth($article['excerpt'] ?? '', 0, 110, '…')) ?></p>
+                    <a href="<?= $e($aUrl) ?>" class="hx-link hx-link-sm">Baca selengkapnya <?= $i('arrow', 14) ?></a>
                 </div>
             </article>
             <?php endforeach; ?>
         </div>
 
-        <div class="alist-no-result" id="alist-no-result" style="display:none;">
-            <p>Tidak ada artikel dalam kategori ini.</p>
+        <div class="hx-empty" id="alist-no-result" style="display:none;">
+            <?= $i('search', 20) ?><p>Tidak ada artikel dalam kategori ini.</p>
         </div>
 
         <?php elseif (empty($articles)): ?>
-        <div class="alist-empty">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            <h3>Belum ada artikel</h3>
-            <p>Artikel terbaru akan segera kami terbitkan.</p>
+        <div class="hx-empty">
+            <?= $i('file', 24) ?><p>Belum ada artikel. Artikel terbaru akan segera kami terbitkan.</p>
         </div>
         <?php endif; ?>
     </div>
 </section>
 
+<?= $ctaBand('Punya topik atau tantangan teknologi yang ingin didiskusikan?', 'Ceritakan kondisi bisnismu, kami siap berbagi pandangan teknis dan solusi yang paling pas.', 'Hubungi Tim Desadroid') ?>
+
 <script>
 (function(){
-    const btns = document.querySelectorAll('.alist-filter-btn');
-    const cards = document.querySelectorAll('.alist-card');
+    const btns = document.querySelectorAll('.hx-filter-btn');
+    const cards = document.querySelectorAll('#alist-grid .hx-article');
     const noResult = document.getElementById('alist-no-result');
 
     btns.forEach(btn => {
@@ -143,7 +126,7 @@
                     card.style.display = 'none';
                 }
             });
-            if (noResult) noResult.style.display = visible === 0 ? 'block' : 'none';
+            if (noResult) noResult.style.display = visible === 0 ? 'flex' : 'none';
         });
     });
 })();

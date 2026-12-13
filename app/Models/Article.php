@@ -12,7 +12,14 @@ class Article extends Model
 
     public static function getBySlug(string $slug): ?array
     {
-        return self::fetchOne("SELECT * FROM articles WHERE slug = ? AND status = 'published' LIMIT 1", [$slug]);
+        return self::fetchOne(
+            "SELECT a.*, u.full_name AS author
+             FROM articles a
+             LEFT JOIN admin_users u ON a.author_id = u.id
+             WHERE a.slug = ? AND a.status = 'published'
+             LIMIT 1",
+            [$slug]
+        );
     }
 
     public static function getLatest(int $limit = 3): array

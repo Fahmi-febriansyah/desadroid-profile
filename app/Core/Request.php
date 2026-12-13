@@ -23,16 +23,16 @@ class Request
     private function resolvePath(): string
     {
         $uri = parse_url($this->uri, PHP_URL_PATH) ?? '/';
+        // Decode URL components before comparing with script base directory (e.g. %20 vs space)
+        $uri = rawurldecode($uri);
+
         $scriptName = $this->server['SCRIPT_NAME'] ?? '';
         $baseDir = rtrim(dirname($scriptName), '/\\');
-        
+
         // Remove base directory from path if running in a subdirectory (e.g. /desadroid/portofolio perusahaan)
-        if (!empty($baseDir) && $baseDir !== '/' && strpos($uri, $baseDir) === 0) {
+        if (!empty($baseDir) && $baseDir !== '/' && stripos($uri, $baseDir) === 0) {
             $uri = substr($uri, strlen($baseDir));
         }
-
-        // Decode URL components for matching
-        $uri = rawurldecode($uri);
 
         // Normalize leading and trailing slashes
         $uri = '/' . trim($uri, '/');

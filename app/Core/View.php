@@ -10,6 +10,40 @@ class View
         self::$viewsPath = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'Views';
     }
 
+    /**
+     * Resolve path aset (upload gambar, dll) menjadi URL yang valid.
+     * - URL absolut (http/https) dikembalikan apa adanya.
+     * - Path yang sudah memuat base dir (mis. '/desadroid/portofolio perusahaan/uploads/..')
+     *   tidak akan digandakan, sehingga aman di localhost maupun hosting.
+     */
+    public static function asset(?string $path): string
+    {
+        $path = trim((string)$path);
+        if ($path === '') {
+            return '';
+        }
+        if (preg_match('#^(https?:)?//#i', $path)) {
+            return $path;
+        }
+
+        $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+        $baseDir = rtrim(dirname($scriptName), '/\\');
+        if ($baseDir === '/' || $baseDir === '\\') {
+            $baseDir = '';
+        }
+
+        $path = '/' . ltrim(rawurldecode($path), '/');
+        if ($baseDir !== '' && stripos($path, $baseDir . '/') === 0) {
+            $path = substr($path, strlen($baseDir));
+        }
+
+        $segments = array_map('rawurlencode', explode('/', $path));
+        $baseSegments = array_map('rawurlencode', array_filter(explode('/', $baseDir), fn($s) => $s !== ''));
+        $prefix = $baseSegments ? '/' . implode('/', $baseSegments) : '';
+
+        return $prefix . implode('/', $segments);
+    }
+
     public static function render(string $view, array $data = [], string $layout = 'main'): string
     {
         if (empty(self::$viewsPath)) {
@@ -34,6 +68,7 @@ class View
         $data['baseDir'] = $baseDir;
         $data['baseDirUrl'] = $baseDirUrl;
         $data['csrf_token'] = $csrfToken;
+        $data['assetUrl'] = fn($p) => self::asset($p);
 
         // Render the view file first to capture $content
         $viewFile = self::$viewsPath . DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $view) . '.php';

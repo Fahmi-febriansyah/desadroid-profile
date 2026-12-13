@@ -11,7 +11,7 @@ class ContactController extends Controller
         $form_flash = $_SESSION['contact_flash'] ?? null;
         unset($_SESSION['contact_flash']);
 
-        $canonical = $this->request->getScheme() . '://' . $this->request->getHost() . $this->request->getBaseDir() . '/kontak';
+        $canonical = $this->request->getScheme() . '://' . $this->request->getHost() . $this->request->getBaseDirUrl() . '/kontak';
 
         $this->render('contact/index', [
             'pageTitle' => 'Hubungi Kami & Konsultasi IT Bogor — Desadroid',
@@ -106,8 +106,16 @@ class ContactController extends Controller
         }
 
         // 7. Save to database
-        $subject = 'Inquiry from ' . $name . (!empty($phone) ? ' (' . $phone . ')' : '');
-        $saved = ContactMessage::create($name, $email, $subject, $message);
+        $saved = ContactMessage::create($name, $email, $phone, $message);
+        if (!$saved) {
+            $_SESSION['contact_flash'] = [
+                'type' => 'error',
+                'title' => 'Gagal Menyimpan Pesan',
+                'message' => 'Terjadi kendala saat menyimpan pesan Anda. Silakan coba lagi atau hubungi kami via WhatsApp.'
+            ];
+            $this->back('#contact', ['error' => 'db']);
+            return;
+        }
 
         // Record submission time for rate-limiting
         $_SESSION['msg_history'][] = $now;

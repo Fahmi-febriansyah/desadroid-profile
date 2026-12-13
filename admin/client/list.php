@@ -55,13 +55,9 @@ try {
 
 <div style="background: white; padding: 1.5rem; border-radius: 6px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08); margin-bottom: 1.5rem;">
     <form method="GET" style="display: flex; gap: 1rem; flex-wrap: wrap;">
-        <input type="text" name="search" placeholder="Cari klien..." value="<?= htmlspecialchars($search) ?>" style="flex: 1; min-width: 200px; padding: 0.6rem; border: 1px solid #ddd; border-radius: 4px;">
-        <select name="status" style="padding: 0.6rem; border: 1px solid #ddd; border-radius: 4px;">
-            <option value="">Semua Status</option>
-            <option value="active" <?= $status === 'active' ? 'selected' : '' ?>>Active</option>
-            <option value="inactive" <?= $status === 'inactive' ? 'selected' : '' ?>>Inactive</option>
-        </select>
+        <input type="text" name="search" placeholder="Cari klien atau isi testimoni..." value="<?= htmlspecialchars($search) ?>" style="flex: 1; min-width: 200px; padding: 0.6rem; border: 1px solid #ddd; border-radius: 4px;">
         <button type="submit" class="btn btn-primary">Cari</button>
+        <?php if ($search !== ''): ?><a href="./list.php" class="btn btn-secondary">Reset</a><?php endif; ?>
     </form>
 </div>
 
