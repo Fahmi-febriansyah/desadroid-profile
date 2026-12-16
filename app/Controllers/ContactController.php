@@ -151,8 +151,8 @@ class ContactController extends Controller
             $mail = new \PHPMailer\PHPMailer\PHPMailer(false);
             $mail->isMail();
             $mail->CharSet = 'UTF-8';
-            $mail->setFrom('noreply@desadroid.shop', 'Desadroid Website');
-            $mail->addAddress('consulting@desadroid.shop', 'Desadroid Consulting');
+            $mail->setFrom('noreply@desadroid.com', 'Desadroid Website');
+            $mail->addAddress('consulting@desadroid.com', 'Desadroid Consulting');
             $mail->addReplyTo($email, $name);
             $mail->Subject = 'Pesan Baru dari Website Desadroid: ' . $name;
             $mail->isHTML(true);

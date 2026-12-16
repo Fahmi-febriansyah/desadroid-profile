@@ -137,19 +137,19 @@ $navIs = function (string $slug) use ($relPath): string {
       "@graph": [
         {
           "@type": ["ProfessionalService", "LocalBusiness", "Organization"],
-          "@id": "https://desadroid.shop/#organization",
+          "@id": "https://desadroid.com/#organization",
           "name": "Desadroid",
           "alternateName": [
             "Desadroid IT Consultant",
             "Desadroid IT Consultant Bogor",
             "Desadroid Web Development Bogor"
           ],
-          "url": "https://desadroid.shop/",
-          "logo": "https://desadroid.shop/src/icon/icon.png",
-          "image": "https://desadroid.shop/src/img/DESADROID.jpg",
+          "url": "https://desadroid.com/",
+          "logo": "https://desadroid.com/src/icon/icon.png",
+          "image": "https://desadroid.com/src/img/DESADROID.jpg",
           "description": "Konsultan IT profesional dan penyedia jasa pembuatan website modern, aplikasi mobile, solusi IoT, serta arsitektur sistem digital scalable di Bogor.",
           "telephone": "+6289669709021",
-          "email": "consulting@desadroid.shop",
+          "email": "consulting@desadroid.com",
           "priceRange": "$$",
           "address": {
             "@type": "PostalAddress",
@@ -226,11 +226,11 @@ $navIs = function (string $slug) use ($relPath): string {
         },
         {
           "@type": "WebSite",
-          "@id": "https://desadroid.shop/#website",
-          "url": "https://desadroid.shop/",
+          "@id": "https://desadroid.com/#website",
+          "url": "https://desadroid.com/",
           "name": "Desadroid",
           "publisher": {
-            "@id": "https://desadroid.shop/#organization"
+            "@id": "https://desadroid.com/#organization"
           },
           "inLanguage": "id-ID"
         }
@@ -305,7 +305,7 @@ $navIs = function (string $slug) use ($relPath): string {
                     <h5>Lokasi &amp; Kontak</h5>
                     <ul style="color: var(--text2); font-size: 0.92rem; line-height: 1.6;">
                         <li style="margin-bottom: 0.5rem;"><strong style="color: var(--text);">Kantor:</strong> Cikeas Udik, Kabupaten Bogor, Jawa Barat</li>
-                        <li style="margin-bottom: 0.5rem;"><strong style="color: var(--text);">Email:</strong> <a href="mailto:consulting@desadroid.shop">consulting@desadroid.shop</a></li>
+                        <li style="margin-bottom: 0.5rem;"><strong style="color: var(--text);">Email:</strong> <a href="mailto:consulting@desadroid.com">consulting@desadroid.com</a></li>
                         <li style="margin-bottom: 0.5rem;"><strong style="color: var(--text);">WhatsApp:</strong> <a href="https://wa.me/6289669709021" target="_blank" rel="noopener">+62 896 6970 9021</a></li>
                         <li><strong style="color: var(--text);">Jam Kerja:</strong> Sen - Jum 09:00 - 18:00 WIB</li>
                     </ul>

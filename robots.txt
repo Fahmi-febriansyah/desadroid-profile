@@ -1,4 +1,4 @@
-# robots.txt for desadroid.shop
+# robots.txt for desadroid.com
 # Comprehensive crawler instructions for Googlebot, Bingbot & Search Crawlers
 
 User-agent: Googlebot
@@ -62,4 +62,4 @@ Disallow: /psikologi/
 Disallow: /sistempakar/
 
 # Official XML Sitemap
-Sitemap: https://desadroid.shop/sitemap.xml
+Sitemap: https://desadroid.com/sitemap.xml

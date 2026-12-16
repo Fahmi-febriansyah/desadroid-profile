@@ -1,3 +1,5 @@
 .env
 .env.*
-# Ignore environment config files
+*.sql
+database/
+# Ignore environment config files and database dumps

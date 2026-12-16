@@ -96,7 +96,7 @@ ob_start();
             <?php endif; ?>
         <div class="title">
             <h1>DESADROID IT CONSULTANT</h1>
-            <p>IT Development & Digital Solutions<br>Jl. Letda Natsir, Cikeas Udik, Nagrak, Kabupaten Bogor, Jawa Barat<br>e-mail: consulting@desadroid.shop · Telp: 085183252240</p>
+            <p>IT Development & Digital Solutions<br>Jl. Letda Natsir, Cikeas Udik, Nagrak, Kabupaten Bogor, Jawa Barat<br>e-mail: consulting@desadroid.com · Telp: 085183252240</p>
         </div>
     </div>
 

@@ -1,9 +1,9 @@
 <?php
 // Database Configuration
 define('DB_HOST', 'localhost');
-define('DB_USER', 'desadroi_fahmi');
-define('DB_PASS', 'desadroid123');
-define('DB_NAME', 'desadroi_desadroid_portfolio');
+define('DB_USER', 'desq9421_fahmi');
+define('DB_PASS', 'desadroid404');
+define('DB_NAME', 'desq9421_inti');
 
 try {
     // Try primary credentials (production/cPanel)
@@ -46,7 +46,12 @@ $timeout = 30 * 60;
 if (isset($_SESSION['admin_id'])) {
     if (isset($_SESSION['last_activity']) && (time() - $_SESSION['last_activity']) > $timeout) {
         unset($_SESSION['admin_id'], $_SESSION['admin_username'], $_SESSION['admin_email'], $_SESSION['admin_name'], $_SESSION['admin_role']);
-        header('Location: /portofolio perusahaan/admin/login.php?expired=1');
+        $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+        $pos = strpos($script, '/admin');
+        $siteRoot = $pos !== false ? substr($script, 0, $pos) : '';
+        $segs = array_filter(explode('/', ltrim($siteRoot, '/')), fn($s) => $s !== '');
+        $loginPath = (empty($segs) ? '' : '/' . implode('/', array_map('rawurlencode', $segs))) . '/admin/login.php?expired=1';
+        header('Location: ' . $loginPath);
         exit;
     }
     $_SESSION['last_activity'] = time();

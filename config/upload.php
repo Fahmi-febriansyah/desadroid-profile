@@ -27,10 +27,14 @@ function uploadImage($file, $folder = 'uploads') {
     $filepath = $base_path . '/' . $filename;
     
     if (move_uploaded_file($file['tmp_name'], $filepath)) {
-        // Build public URL relative to document root
+        // Build public URL relative to document root (with safe fallback)
         $public_path = str_replace('\\', '/', $filepath);
-        $doc_root = str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT']));
-        $url_path = str_replace($doc_root, '', $public_path);
+        $doc_root = str_replace('\\', '/', (string)realpath($_SERVER['DOCUMENT_ROOT'] ?? ''));
+        if ($doc_root !== '' && stripos($public_path, $doc_root) === 0) {
+            $url_path = substr($public_path, strlen($doc_root));
+        } else {
+            $url_path = '/' . trim($folder, '/\\') . '/' . $filename;
+        }
         $url_path = '/' . ltrim($url_path, '/');
 
         return [
@@ -46,7 +50,8 @@ function uploadImage($file, $folder = 'uploads') {
 
 // Delete Image
 function deleteImage($filename, $folder = 'uploads') {
-    $filepath = $_SERVER['DOCUMENT_ROOT'] . '/portofolio perusahaan/' . $folder . '/' . $filename;
+    $project_root = realpath(dirname(__DIR__));
+    $filepath = $project_root . DIRECTORY_SEPARATOR . trim($folder, '/\\') . DIRECTORY_SEPARATOR . basename($filename);
     if (file_exists($filepath)) {
         unlink($filepath);
         return true;

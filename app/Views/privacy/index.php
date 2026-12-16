@@ -38,7 +38,7 @@
             <p>Kami menerapkan enkripsi SSL/TLS, proteksi CSRF, sanitasi input, serta konfigurasi server yang ketat. Kami tidak pernah menjual, menyewakan, atau membagikan data pribadimu kepada pihak ketiga di luar kebutuhan komunikasi proyekmu.</p>
 
             <h2>5. Kontak Pertanyaan Privasi</h2>
-            <p>Jika ada pertanyaan atau permintaan pembaruan data, silakan hubungi kami lewat email di <a href="mailto:consulting@desadroid.shop">consulting@desadroid.shop</a> atau WhatsApp di <a href="<?= $e($waLink) ?>" target="_blank" rel="noopener">+62 896 6970 9021</a>.</p>
+            <p>Jika ada pertanyaan atau permintaan pembaruan data, silakan hubungi kami lewat email di <a href="mailto:consulting@desadroid.com">consulting@desadroid.com</a> atau WhatsApp di <a href="<?= $e($waLink) ?>" target="_blank" rel="noopener">+62 896 6970 9021</a>.</p>
         </article>
     </div>
 </section>

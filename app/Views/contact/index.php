@@ -24,7 +24,7 @@
                 <ul class="hx-contact-list">
                     <li>
                         <span class="hx-contact-ico"><?= $i('mail', 20) ?></span>
-                        <span><small>Email resmi</small><a href="mailto:consulting@desadroid.shop">consulting@desadroid.shop</a></span>
+                        <span><small>Email resmi</small><a href="mailto:consulting@desadroid.com">consulting@desadroid.com</a></span>
                     </li>
                     <li>
                         <span class="hx-contact-ico"><?= $i('phone', 20) ?></span>

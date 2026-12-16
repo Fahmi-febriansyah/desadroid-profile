@@ -1,10 +1,10 @@
 DirectoryIndex index.php index.html
 Options -Indexes -MultiViews
 
-<Files ".env">
+<FilesMatch "\.(env|sql|log)$">
     Order Allow,Deny
     Deny from all
-</Files>
+</FilesMatch>
 
 # Prevent indexing of specific directories safely in .htaccess
 <IfModule mod_headers.c>
@@ -45,7 +45,7 @@ Options -Indexes -MultiViews
 RewriteEngine On
 
 # Protect internal application & sensitive directories from direct browsing
-RewriteRule ^(app|config|vendor)/.*$ - [F,L]
+RewriteRule ^(app|config|vendor|database)/.*$ - [F,L]
 
 # Ignore the psikologi directory completely
 RewriteRule ^psikologi(/.*)?$ - [L]
