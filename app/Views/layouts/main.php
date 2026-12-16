@@ -78,6 +78,7 @@ $navIs = function (string $slug) use ($relPath): string {
     <link rel="canonical" href="<?= htmlspecialchars($canonical) ?>">
 
     <!-- Search Bot Directives -->
+    <meta name="google-site-verification" content="EXq0tRobUL_0MB3DIpT2t3Zmn3PkQ2GKlzfpuo7HGLw">
     <meta name="robots" content="<?= htmlspecialchars($robotsContent) ?>">
     <meta name="googlebot" content="<?= htmlspecialchars($robotsContent) ?>">
     <meta name="bingbot" content="<?= htmlspecialchars($robotsContent) ?>">

@@ -1,0 +1,7 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/desq9421/public_html/
+    - /bin/cp -Rf * $DEPLOYPATH
+    - /bin/cp -f .htaccess $DEPLOYPATH
+    - /bin/chmod 644 ${DEPLOYPATH}.htaccess
