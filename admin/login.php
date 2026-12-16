@@ -1,45 +1,79 @@
 <?php
 require_once '../config/db.php';
+sendAdminSecurityHeaders();
 
 $error = '';
 $success = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = trim($_POST['username'] ?? '');
-    $password = $_POST['password'] ?? '';
+    $now = time();
+    $_SESSION['login_attempts'] = array_values(array_filter($_SESSION['login_attempts'] ?? [], fn($t) => ($now - $t) < 300));
 
-    if (empty($username) || empty($password)) {
-        $error = 'Username dan password harus diisi!';
+    if (!adminVerifyCsrf()) {
+        $error = 'Sesi formulir tidak valid. Silakan muat ulang halaman dan coba lagi.';
+    } elseif (count($_SESSION['login_attempts']) >= 5) {
+        $error = 'Terlalu banyak percobaan login gagal. Silakan tunggu 5 menit.';
     } else {
-        try {
-            $stmt = $pdo->prepare('SELECT id, username, email, password, full_name, role, status FROM admin_users WHERE username = ?');
-            $stmt->execute([$username]);
-            $user = $stmt->fetch();
+        $username = trim($_POST['username'] ?? '');
+        $password = $_POST['password'] ?? '';
 
-            if (!$user) {
-                $error = 'Username tidak ditemukan!';
-            } elseif ($user['status'] !== 'active') {
-                $error = 'Akun tidak aktif. Hubungi administrator.';
-            } elseif ($password !== $user['password']) {
-                $error = 'Password yang Anda masukkan salah.';
-            } else {
-                $_SESSION['admin_id'] = $user['id'];
-                $_SESSION['admin_username'] = $user['username'];
-                $_SESSION['admin_email'] = $user['email'];
-                $_SESSION['admin_name'] = $user['full_name'];
-                $_SESSION['admin_role'] = $user['role'];
+        if ($username === '' || $password === '') {
+            $error = 'Username dan password harus diisi!';
+        } else {
+            try {
+                $stmt = $pdo->prepare('SELECT id, username, email, password, full_name, role, status FROM admin_users WHERE username = ? LIMIT 1');
+                $stmt->execute([$username]);
+                $user = $stmt->fetch();
 
-                $update = $pdo->prepare('UPDATE admin_users SET last_login = NOW() WHERE id = ?');
-                $update->execute([$user['id']]);
+                $passwordOk = false;
+                $needsRehash = false;
+                if ($user) {
+                    $stored = (string)$user['password'];
+                    if (password_get_info($stored)['algo'] !== null && password_get_info($stored)['algo'] !== 0) {
+                        $passwordOk = password_verify($password, $stored);
+                        $needsRehash = $passwordOk && password_needs_rehash($stored, PASSWORD_DEFAULT);
+                    } else {
+                        // Kompatibilitas akun lama sebelum di-hash; langsung di-upgrade ke password_hash
+                        $passwordOk = hash_equals($stored, $password);
+                        $needsRehash = $passwordOk;
+                    }
+                }
 
-                header('Location: index.php');
-                exit;
+                if (!$user || !$passwordOk) {
+                    $_SESSION['login_attempts'][] = $now;
+                    $error = 'Username atau password salah.';
+                } elseif ($user['status'] !== 'active') {
+                    $error = 'Akun tidak aktif. Hubungi administrator.';
+                } else {
+                    $_SESSION['login_attempts'] = [];
+                    session_regenerate_id(true);
+                    $_SESSION['admin_id'] = $user['id'];
+                    $_SESSION['admin_username'] = $user['username'];
+                    $_SESSION['admin_email'] = $user['email'];
+                    $_SESSION['admin_name'] = $user['full_name'];
+                    $_SESSION['admin_role'] = $user['role'];
+                    $_SESSION['last_activity'] = time();
+                    $_SESSION['admin_csrf_token'] = bin2hex(random_bytes(32));
+
+                    if ($needsRehash) {
+                        $newHash = password_hash($password, PASSWORD_DEFAULT);
+                        $pdo->prepare('UPDATE admin_users SET password = ?, last_login = NOW() WHERE id = ?')->execute([$newHash, $user['id']]);
+                    } else {
+                        $pdo->prepare('UPDATE admin_users SET last_login = NOW() WHERE id = ?')->execute([$user['id']]);
+                    }
+
+                    header('Location: index.php');
+                    exit;
+                }
+            } catch (Exception $e) {
+                error_log('Admin login error: ' . $e->getMessage());
+                $error = 'Terjadi kendala saat memproses login.';
             }
-        } catch (Exception $e) {
-            $error = 'Error Database: ' . $e->getMessage();
         }
     }
 }
+
+$loginCsrf = adminCsrfToken();
 
 if (isset($_SESSION['admin_id'])) {
     header('Location: index.php');
@@ -220,6 +254,7 @@ $siteRootUrl = empty($siteRootSegs) ? '' : '/' . implode('/', array_map('rawurle
             <?php endif; ?>
 
             <form method="POST">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($loginCsrf) ?>">
                 <div class="form-group">
                     <label for="username">Username</label>
                     <input type="text" id="username" name="username" placeholder="Masukkan username" value="<?= htmlspecialchars($_POST['username'] ?? '') ?>" required autofocus autocomplete="username">

@@ -1,9 +1,6 @@
 <?php
-// Check if user is logged in
-if (!isset($_SESSION['admin_id'])) {
-    header('Location: login.php');
-    exit;
-}
+requireAdminAuth();
+$csrfToken = adminCsrfToken();
 
 // Get current page for active menu - determine if in subfolders
 $current_page = basename($_SERVER['PHP_SELF']);
@@ -40,6 +37,7 @@ $adminInitial = strtoupper(mb_substr(trim($adminName), 0, 1) ?: 'A');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?= htmlspecialchars($csrfToken) ?>">
     <title><?= isset($page_title) ? htmlspecialchars($page_title) . ' — ' : '' ?>Desadroid Admin</title>
     <link rel="icon" type="image/png" href="<?= htmlspecialchars($siteRootUrl . '/src/icon/icon.png') ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">

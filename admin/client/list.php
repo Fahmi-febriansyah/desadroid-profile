@@ -6,14 +6,18 @@ require_once '../includes/header.php';
 $success = '';
 $error = '';
 
-// Handle delete
-if (isset($_GET['delete']) && is_numeric($_GET['delete'])) {
-    try {
-        $stmt = $pdo->prepare('DELETE FROM testimonials WHERE id = ?');
-        $stmt->execute([$_GET['delete']]);
-        $success = 'Testimonial berhasil dihapus!';
-    } catch(Exception $e) {
-        $error = 'Error: ' . $e->getMessage();
+// Handle delete via POST + CSRF
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id']) && is_numeric($_POST['delete_id'])) {
+    if (!adminVerifyCsrf()) {
+        $error = 'Token keamanan tidak valid. Silakan muat ulang halaman.';
+    } else {
+        try {
+            $stmt = $pdo->prepare('DELETE FROM testimonials WHERE id = ?');
+            $stmt->execute([intval($_POST['delete_id'])]);
+            $success = 'Testimonial berhasil dihapus!';
+        } catch(Exception $e) {
+            $error = 'Error: ' . $e->getMessage();
+        }
     }
 }
 
@@ -96,7 +100,11 @@ try {
                         <td>
                             <div class="action-btns">
                                 <a href="./edit.php?id=<?= $testimonial['id'] ?>" class="btn btn-primary btn-sm">Edit</a>
-                                <a href="?delete=<?= $testimonial['id'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin hapus klien ini?');">Hapus</a>
+                                <form method="POST" style="display:inline;" onsubmit="return confirm('Yakin hapus klien ini?');">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+                                    <input type="hidden" name="delete_id" value="<?= (int)$testimonial['id'] ?>">
+                                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                </form>
                             </div>
                         </td>
                     </tr>

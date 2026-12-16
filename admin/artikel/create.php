@@ -6,8 +6,12 @@ require_once '../includes/header.php';
 
 $error = '';
 $success = '';
+$categories = ['Web Development', 'Mobile Apps', 'UX/UI Design', 'Backend Development', 'E-Commerce'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!adminVerifyCsrf()) {
+        $error = 'Token keamanan tidak valid. Silakan muat ulang halaman.';
+    } else {
     $title = trim($_POST['title'] ?? '');
     $category = trim($_POST['category'] ?? '');
     $excerpt = trim($_POST['excerpt'] ?? '');
@@ -70,9 +74,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Error: ' . $e->getMessage();
         }
     }
+    }
 }
-
-$categories = ['Web Development', 'Mobile Apps', 'UX/UI Design', 'Backend Development', 'E-Commerce'];
 ?>
 
 <?php if ($success): ?>
@@ -89,6 +92,7 @@ $categories = ['Web Development', 'Mobile Apps', 'UX/UI Design', 'Backend Develo
 </div>
 
 <form method="POST" enctype="multipart/form-data" style="background: white; padding: 1.5rem; border-radius: 6px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);">
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
     <div style="margin-bottom: 1.5rem;">
         <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #333; font-size: 0.95rem;">Judul Artikel *</label>
         <input type="text" name="title" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem; box-sizing: border-box;">

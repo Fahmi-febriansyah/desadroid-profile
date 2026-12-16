@@ -4,22 +4,21 @@ header('Content-Type: application/json');
 ob_start();
 require_once '../../config/db.php';
 require_once '../../config/upload.php';
+requireAdminAuth(true);
 
-session_start();
-$admin_id = $_SESSION['admin_id'] ?? 0;
-if (!$admin_id) {
-    $buf = ob_get_clean();
-    $resp = ['success' => false, 'message' => 'Not authenticated'];
-    if ($buf) $resp['debug_output'] = trim(strip_tags($buf));
-    echo json_encode($resp);
+$admin_id = intval($_SESSION['admin_id'] ?? 0);
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    if (ob_get_level()) ob_end_clean();
+    http_response_code(405);
+    echo json_encode(['success' => false, 'message' => 'Invalid method']);
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    $buf = ob_get_clean();
-    $resp = ['success' => false, 'message' => 'Invalid method'];
-    if ($buf) $resp['debug_output'] = trim(strip_tags($buf));
-    echo json_encode($resp);
+if (!adminVerifyCsrf()) {
+    if (ob_get_level()) ob_end_clean();
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'Token keamanan tidak valid']);
     exit;
 }
 

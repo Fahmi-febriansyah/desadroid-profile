@@ -1,5 +1,6 @@
 <?php
 require_once '../../config/db.php';
+requireAdminAuth();
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 if ($id <= 0) {

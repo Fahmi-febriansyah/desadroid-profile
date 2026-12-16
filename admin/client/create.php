@@ -1,60 +1,56 @@
 <?php
 $page_title = 'Tambah Klien';
 require_once '../../config/db.php';
+require_once '../../config/upload.php';
 require_once '../includes/header.php';
 
 $error = '';
 $success = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    $client_name = trim($_POST['client_name'] ?? '');
-    $company = trim($_POST['company'] ?? '');
-    $message = trim($_POST['message'] ?? '');
-    $rating = intval($_POST['rating'] ?? 5);
-    $image_url = '';
-
-    if (empty($client_name)) {
-        $error = 'Nama klien harus diisi!';
+    if (!adminVerifyCsrf()) {
+        $error = 'Token keamanan tidak valid. Silakan muat ulang halaman.';
     } else {
+        $client_name = trim($_POST['client_name'] ?? '');
+        $company = trim($_POST['company'] ?? '');
+        $message = trim($_POST['message'] ?? '');
+        $rating = max(1, min(5, intval($_POST['rating'] ?? 5)));
+        $image_url = '';
 
-        try {
-
-            if (!empty($_FILES['image']['name'])) {
-
-                $uploadDir = "../../uploads/testimonials/";
-
-                if (!is_dir($uploadDir)) {
-                    mkdir($uploadDir, 0777, true);
+        if (empty($client_name)) {
+            $error = 'Nama klien harus diisi!';
+        } else {
+            try {
+                if (isset($_FILES['image']) && ($_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                    $upload = uploadImage($_FILES['image'], 'uploads/testimonials');
+                    if ($upload['success']) {
+                        $image_url = $upload['url'];
+                    } else {
+                        $error = $upload['message'];
+                    }
                 }
 
-                $filename = time().'_'.basename($_FILES['image']['name']);
-                $target = $uploadDir.$filename;
+                if ($error === '') {
+                    $stmt = $pdo->prepare("
+                        INSERT INTO testimonials 
+                        (client_name, company, message, rating, image_url) 
+                        VALUES (?, ?, ?, ?, ?)
+                    ");
 
-                if (move_uploaded_file($_FILES['image']['tmp_name'], $target)) {
-                    $image_url = "/uploads/testimonials/".$filename;
+                    $stmt->execute([
+                        $client_name,
+                        $company,
+                        $message,
+                        $rating,
+                        $image_url
+                    ]);
+
+                    $success = "Klien berhasil ditambahkan!";
+                    header("Refresh:2; url=list.php");
                 }
+            } catch(Exception $e){
+                $error = $e->getMessage();
             }
-
-            $stmt = $pdo->prepare("
-                INSERT INTO testimonials 
-                (client_name, company, message, rating, image_url) 
-                VALUES (?, ?, ?, ?, ?)
-            ");
-
-            $stmt->execute([
-                $client_name,
-                $company,
-                $message,
-                $rating,
-                $image_url
-            ]);
-
-            $success = "Klien berhasil ditambahkan!";
-            header("Refresh:2; url=list.php");
-
-        } catch(Exception $e){
-            $error = $e->getMessage();
         }
     }
 }
@@ -76,6 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="form-card">
 
 <form method="POST" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
 
 <div class="grid">
 

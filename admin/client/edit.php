@@ -1,6 +1,7 @@
 <?php
 $page_title = 'Edit Klien';
 require_once '../../config/db.php';
+require_once '../../config/upload.php';
 require_once '../includes/header.php';
 
 $error = '';
@@ -27,6 +28,9 @@ try {
 
     // Handle update
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!adminVerifyCsrf()) {
+            $error = 'Token keamanan tidak valid. Silakan muat ulang halaman.';
+        } else {
         $client_name = trim($_POST['client_name'] ?? '');
         $company = trim($_POST['company'] ?? '');
         $message = trim($_POST['message'] ?? '');
@@ -72,6 +76,7 @@ try {
                 $error = 'Error: ' . $e->getMessage();
             }
         }
+        }
     }
 
 } catch(Exception $e) {
@@ -94,6 +99,7 @@ try {
 
 <?php if ($testimonial): ?>
     <form method="POST" enctype="multipart/form-data" style="background: white; padding: 1.5rem; border-radius: 6px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
         <div style="margin-bottom: 1.5rem;">
             <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #333; font-size: 0.95rem;">Nama Klien *</label>
             <input type="text" name="client_name" value="<?= htmlspecialchars($testimonial['client_name']) ?>" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem; box-sizing: border-box;">

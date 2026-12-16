@@ -8,6 +8,9 @@ $success = '';
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!adminVerifyCsrf()) {
+        $error = 'Token keamanan tidak valid. Silakan muat ulang halaman.';
+    } else {
     $letter_number = trim($_POST['letter_number'] ?? '');
     $title = trim($_POST['title'] ?? '');
     $content = $_POST['content'] ?? '';
@@ -39,6 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Error: ' . $e->getMessage();
         }
     }
+    }
 }
 ?>
 
@@ -57,6 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <div style="background:white;padding:1.5rem;border-radius:6px;">
     <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
         <div style="display:flex;flex-direction:column;gap:0.75rem;max-width:800px;">
             <label>Nomor Surat (kosongkan untuk auto)</label>
             <input type="text" name="letter_number" placeholder="SK-..." style="padding:0.6rem;border:1px solid #ddd;border-radius:4px;">

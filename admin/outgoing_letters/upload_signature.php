@@ -3,9 +3,19 @@ header('Content-Type: application/json');
 ob_start();
 require_once '../../config/db.php';
 require_once '../../config/upload.php';
+requireAdminAuth(true);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    if (ob_get_level()) ob_end_clean();
+    http_response_code(405);
     echo json_encode(['success' => false, 'message' => 'Invalid method']);
+    exit;
+}
+
+if (!adminVerifyCsrf()) {
+    if (ob_get_level()) ob_end_clean();
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'Token keamanan tidak valid']);
     exit;
 }
 

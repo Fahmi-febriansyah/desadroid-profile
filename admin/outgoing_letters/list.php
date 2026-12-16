@@ -7,8 +7,11 @@ $success = '';
 $error = '';
 
 // Handle delete (remove files from disk as well)
-if (isset($_GET['delete']) && is_numeric($_GET['delete'])) {
-    $delId = intval($_GET['delete']);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id']) && is_numeric($_POST['delete_id'])) {
+    if (!adminVerifyCsrf()) {
+        $error = 'Token keamanan tidak valid.';
+    } else {
+    $delId = intval($_POST['delete_id']);
     try {
         // fetch existing record
         $s = $pdo->prepare('SELECT attachments, signature_file FROM outgoing_letters WHERE id = ? LIMIT 1');
@@ -44,6 +47,7 @@ if (isset($_GET['delete']) && is_numeric($_GET['delete'])) {
         $success = 'Surat berhasil dihapus!';
     } catch(Exception $e) {
         $error = 'Error: ' . $e->getMessage();
+    }
     }
 }
 
@@ -102,7 +106,11 @@ try {
                         <td>
                                 <div class="action-btns">
                                     <a href="./edit.php?id=<?= $l['id'] ?>" class="btn btn-primary btn-sm">Edit</a>
-                                    <a href="?delete=<?= $l['id'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin hapus surat ini?');">Hapus</a>
+                                    <form method="POST" style="display:inline;" onsubmit="return confirm('Yakin hapus surat ini?');">
+                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+                                        <input type="hidden" name="delete_id" value="<?= $l['id'] ?>">
+                                        <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                    </form>
                                     <button class="btn btn-secondary btn-sm btn-ttd" data-id="<?= $l['id'] ?>" data-sign="<?= htmlspecialchars($l['signature_file'] ?? '') ?>">TTD</button>
                                     <a href="./preview.php?id=<?= $l['id'] ?>" target="_blank" class="btn btn-primary btn-sm">Preview</a>
                                 </div>
@@ -159,7 +167,8 @@ document.addEventListener('DOMContentLoaded', function(){
     ttdForm.addEventListener('submit', function(e){
         e.preventDefault();
         var formData = new FormData(ttdForm);
-        fetch('./upload_signature.php', { method: 'POST', body: formData })
+        var csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        fetch('./upload_signature.php', { method: 'POST', headers: { 'X-CSRF-Token': csrf }, body: formData })
             .then(res => res.json())
             .then(json => {
                 if (json.success) {
@@ -200,7 +209,8 @@ document.addEventListener('DOMContentLoaded', function(){
     document.getElementById('myTtdForm').addEventListener('submit', function(e){
         e.preventDefault();
         var fd = new FormData(this);
-        fetch('./upload_my_signature.php', { method: 'POST', body: fd }).then(r=>r.json()).then(j=>{
+        var csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        fetch('./upload_my_signature.php', { method: 'POST', headers: { 'X-CSRF-Token': csrf }, body: fd }).then(r=>r.json()).then(j=>{
             if (j.success) {
                 alert('Tanda tangan tersimpan');
                 modal.style.display='none';
