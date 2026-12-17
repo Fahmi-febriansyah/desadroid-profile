@@ -2,12 +2,41 @@
 $page_title = 'Artikel';
 require_once '../../config/db.php';
 require_once '../includes/header.php';
+require_once '../../config/ai_blogger.php';
 
 $success = '';
 $error = '';
+$aiCfg = getAiBloggerConfig();
+$aiTopics = aiBloggerDefaultTopics();
+$aiReady = $aiCfg['gemini_api_key'] !== '';
+$articles = [];
+
+// Handle generate article via AI + CSRF
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'generate_ai') {
+    if (!adminVerifyCsrf()) {
+        $error = 'Token keamanan tidak valid. Silakan muat ulang halaman.';
+    } else {
+        $aiTopicChoice = trim((string)($_POST['ai_topic'] ?? ''));
+        $aiTopicCustom = trim((string)($_POST['ai_topic_custom'] ?? ''));
+        $chosenTopic = $aiTopicCustom !== '' ? $aiTopicCustom : $aiTopicChoice;
+        $aiStatus = (($_POST['ai_status'] ?? 'draft') === 'published') ? 'published' : 'draft';
+
+        $genRes = runAiBlogger($pdo, [
+            'topic'   => $chosenTopic,
+            'status'  => $aiStatus,
+            'send_wa' => false,
+        ]);
+
+        if (!empty($genRes['success'])) {
+            $success = 'Artikel AI berhasil dibuat: "' . $genRes['title'] . '" (ID #' . $genRes['article_id'] . ', status: ' . strtoupper($genRes['status']) . ').';
+        } else {
+            $error = $genRes['error'] ?? 'Gagal membuat artikel AI.';
+        }
+    }
+}
 
 // Handle delete via POST + CSRF
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id']) && is_numeric($_POST['delete_id'])) {
+if ($pdo && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id']) && is_numeric($_POST['delete_id'])) {
     if (!adminVerifyCsrf()) {
         $error = 'Token keamanan tidak valid. Silakan muat ulang halaman.';
     } else {
@@ -22,46 +51,84 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id']) && is_nu
 }
 
 // Get all articles
-try {
-    $search = $_GET['search'] ?? '';
-    $status = $_GET['status'] ?? '';
-    
-    $query = 'SELECT a.*, u.full_name FROM articles a JOIN admin_users u ON a.author_id = u.id WHERE 1=1';
-    $params = [];
-    
-    if ($search) {
-        $query .= ' AND (a.title LIKE ? OR a.category LIKE ?)';
-        $params[] = '%' . $search . '%';
-        $params[] = '%' . $search . '%';
+$search = $_GET['search'] ?? '';
+$status = $_GET['status'] ?? '';
+
+if ($pdo) {
+    try {
+        $query = 'SELECT a.*, u.full_name FROM articles a JOIN admin_users u ON a.author_id = u.id WHERE 1=1';
+        $params = [];
+
+        if ($search) {
+            $query .= ' AND (a.title LIKE ? OR a.category LIKE ?)';
+            $params[] = '%' . $search . '%';
+            $params[] = '%' . $search . '%';
+        }
+
+        if ($status) {
+            $query .= ' AND a.status = ?';
+            $params[] = $status;
+        }
+
+        $query .= ' ORDER BY a.created_at DESC';
+
+        $stmt = $pdo->prepare($query);
+        $stmt->execute($params);
+        $articles = $stmt->fetchAll();
+    } catch(Exception $e) {
+        $error = 'Error: ' . $e->getMessage();
     }
-    
-    if ($status) {
-        $query .= ' AND a.status = ?';
-        $params[] = $status;
-    }
-    
-    $query .= ' ORDER BY a.created_at DESC';
-    
-    $stmt = $pdo->prepare($query);
-    $stmt->execute($params);
-    $articles = $stmt->fetchAll();
-    
-} catch(Exception $e) {
-    $error = 'Error: ' . $e->getMessage();
+} else {
+    $error = $error ?: 'Koneksi database belum tersedia.';
 }
 ?>
 
 <?php if ($success): ?>
-    <div class="alert alert-success"><?= $success ?></div>
+    <div class="alert alert-success"><?= htmlspecialchars($success) ?></div>
 <?php endif; ?>
 
 <?php if ($error): ?>
-    <div class="alert alert-error"><?= $error ?></div>
+    <div class="alert alert-error"><?= htmlspecialchars($error) ?></div>
 <?php endif; ?>
 
 <div class="page-header">
     <h2>Daftar Artikel</h2>
     <a href="./create.php" class="btn btn-primary">+ Buat Artikel Baru</a>
+</div>
+
+<div class="adm-panel" style="padding:1.25rem;margin-bottom:1.25rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:.85rem;">
+        <div>
+            <strong style="font-size:1rem;">AI Auto Blogger (Gemini)</strong>
+            <div style="font-size:.82rem;color:var(--adm-muted);">Buat 1 artikel SEO + gambar ilustrasi secara otomatis langsung ke database.</div>
+        </div>
+        <?php if ($aiReady): ?>
+            <span class="adm-badge adm-badge-green">GEMINI_API_KEY Siap</span>
+        <?php else: ?>
+            <span class="adm-badge adm-badge-amber">GEMINI_API_KEY Belum Diatur di .env</span>
+        <?php endif; ?>
+    </div>
+    <?php if (!$aiReady): ?>
+        <p style="font-size:.84rem;color:#92400e;margin-bottom:.75rem;">
+            Tambahkan <code>GEMINI_API_KEY=api_key_gemini_anda</code> ke file <code>public_html/.env</code> agar tombol Generate AI dan cron otomatis dapat berjalan.
+        </p>
+    <?php endif; ?>
+    <form method="POST" style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+        <input type="hidden" name="action" value="generate_ai">
+        <select name="ai_topic" style="min-width:220px;flex:1;">
+            <option value="">-- Topik Otomatis (Acak) --</option>
+            <?php foreach ($aiTopics as $tp): ?>
+                <option value="<?= htmlspecialchars($tp) ?>"><?= htmlspecialchars($tp) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <input type="text" name="ai_topic_custom" placeholder="Atau tulis topik khusus..." style="min-width:200px;flex:1;">
+        <select name="ai_status" style="min-width:140px;">
+            <option value="draft">Simpan sebagai Draft</option>
+            <option value="published">Langsung Publish</option>
+        </select>
+        <button type="submit" class="btn btn-primary" onclick="this.textContent='Membuat artikel AI...';"><?= $aiReady ? 'Generate Artikel AI' : 'Tes Generate AI' ?></button>
+    </form>
 </div>
 
 <div style="background: white; padding: 1.5rem; border-radius: 6px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08); margin-bottom: 1.5rem;">
