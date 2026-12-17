@@ -73,10 +73,9 @@ $adminInitial = strtoupper(mb_substr(trim($adminName), 0, 1) ?: 'A');
                     </a>
                 </li>
                 <li>
-                    <a href="https://project.desadroid.shop/admin" target="_blank" rel="noopener">
+                    <a href="<?= htmlspecialchars($adminBase . '/project/list') ?>" class="<?= $is_project ? 'active' : '' ?>">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
                         <span>Proyek</span>
-                        <svg class="nav-ext" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                     </a>
                 </li>
                 <li>

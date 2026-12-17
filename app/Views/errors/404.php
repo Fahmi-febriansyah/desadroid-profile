@@ -18,7 +18,7 @@
                 <span>Mungkin kamu sedang mencari:</span>
                 <div>
                     <a href="<?= $e($b . '/tentang') ?>" class="hx-pill-link">Tentang Kami</a>
-                    <a href="https://project.desadroid.shop" target="_blank" rel="noopener" class="hx-pill-link">Portofolio Proyek</a>
+                    <a href="<?= $e($b . '/proyek') ?>" class="hx-pill-link">Portofolio Proyek</a>
                     <a href="<?= $e($b . '/artikel') ?>" class="hx-pill-link">Blog &amp; Artikel</a>
                     <a href="<?= $e($waLink) ?>" target="_blank" rel="noopener" class="hx-pill-link">Chat WhatsApp</a>
                 </div>

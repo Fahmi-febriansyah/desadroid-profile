@@ -27,6 +27,7 @@ $router = $app->getRouter();
 use App\Controllers\HomeController;
 use App\Controllers\AboutController;
 use App\Controllers\ServiceController;
+use App\Controllers\ProjectController;
 use App\Controllers\ArticleController;
 use App\Controllers\ContactController;
 use App\Controllers\PrivacyController;
@@ -50,13 +51,12 @@ $router->get('/layanan.php', function($req, $res) {
     $res->redirect(($req->getBaseDirUrl() ?: '') . '/layanan', 301);
 });
 
-// Proyek (Redirect to Subdomain)
-$router->get('/proyek', function($req, $res) {
-    $res->redirect('https://project.desadroid.shop', 301);
-});
+// Proyek (Internal Portfolio & Case Study)
+$router->get('/proyek', [ProjectController::class, 'index']);
 $router->get('/proyek.php', function($req, $res) {
-    $res->redirect('https://project.desadroid.shop', 301);
+    $res->redirect(($req->getBaseDirUrl() ?: '') . '/proyek', 301);
 });
+$router->get('/proyek/{slug}', [ProjectController::class, 'detail']);
 
 // Artikel & Blog
 $router->get('/artikel', [ArticleController::class, 'index']);

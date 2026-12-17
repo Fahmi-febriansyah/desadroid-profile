@@ -248,7 +248,7 @@ $navIs = function (string $slug) use ($relPath): string {
                 <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/') ?>"<?= $navIs('') ?>>Beranda</a>
                 <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/tentang') ?>"<?= $navIs('tentang') ?>>Tentang</a>
                 <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/layanan') ?>"<?= $navIs('layanan') ?>>Layanan</a>
-                <a href="https://project.desadroid.shop" target="_blank" rel="noopener">Proyek</a>
+                <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/proyek') ?>"<?= $navIs('proyek') ?>>Proyek</a>
                 <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/artikel') ?>"<?= $navIs('artikel') ?>>Artikel</a>
                 <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/kontak') ?>"<?= $navIs('kontak') ?>>Kontak</a>
             </nav>
@@ -286,7 +286,7 @@ $navIs = function (string $slug) use ($relPath): string {
                     <h5>Perusahaan</h5>
                     <ul>
                         <li><a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/tentang') ?>">Tentang Kami</a></li>
-                        <li><a href="https://project.desadroid.shop" target="_blank" rel="noopener">Portofolio Proyek</a></li>
+                        <li><a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/proyek') ?>">Portofolio Proyek</a></li>
                         <li><a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/artikel') ?>">Blog &amp; Insight</a></li>
                         <li><a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/kontak') ?>">Hubungi Kami</a></li>
                         <li><a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/privacy') ?>">Kebijakan Privasi</a></li>

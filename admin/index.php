@@ -54,6 +54,7 @@ try {
     </div>
     <div class="adm-quick-actions">
         <a href="./artikel/create.php" class="btn adm-btn-light">+ Tulis Artikel</a>
+        <a href="./project/create.php" class="btn adm-btn-ghost-light">+ Tambah Proyek</a>
         <a href="./client/create.php" class="btn adm-btn-ghost-light">+ Tambah Klien</a>
         <a href="./outgoing_letters/create.php" class="btn adm-btn-ghost-light">+ Buat Surat</a>
         <a href="./email/" class="btn adm-btn-ghost-light">Kirim Email</a>

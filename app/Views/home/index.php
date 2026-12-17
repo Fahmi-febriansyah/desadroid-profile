@@ -210,7 +210,7 @@ include __DIR__ . '/../partials/icons.php';
                 <h2>Proyek yang sudah berjalan dan memberi dampak</h2>
                 <p>Beberapa karya nyata yang kami bangun bersama klien dengan sepenuh hati.</p>
             </div>
-            <a href="https://project.desadroid.shop" target="_blank" rel="noopener" class="hx-link">Lihat semua proyek <?= $i('arrow', 16) ?></a>
+            <a href="<?= $e($b . '/proyek') ?>" class="hx-link">Lihat semua proyek <?= $i('arrow', 16) ?></a>
         </div>
 
         <?php if (!empty($projects)): ?>
@@ -219,10 +219,11 @@ include __DIR__ . '/../partials/icons.php';
                 $imgUrl   = !empty($project['image_url']) ? $assetUrl($project['image_url']) : '';
                 $progress = isset($project['progress']) ? max(0, min(100, (int)$project['progress'])) : 0;
                 $status   = $progress >= 100 ? ['Selesai', 'done'] : ($progress > 0 ? ['Berjalan', 'progress'] : ['Direncanakan', 'plan']);
-                $detailUrl = 'https://project.desadroid.shop/project/' . rawurlencode($project['slug']);
+                $detailUrl = $b . '/proyek/' . rawurlencode($project['slug']);
+                $canDirect = \App\Models\Project::canShowDirectLink($project);
             ?>
             <article class="hx-project" data-reveal>
-                <a href="<?= $e($detailUrl) ?>" target="_blank" rel="noopener" class="hx-project-thumb tone-bg-<?= $pi % 3 ?>">
+                <a href="<?= $e($detailUrl) ?>" class="hx-project-thumb tone-bg-<?= $pi % 3 ?>">
                     <span class="hx-thumb-mark" aria-hidden="true"><?= $i('monitor', 36) ?></span>
                     <?php if ($imgUrl): ?>
                     <img src="<?= $e($imgUrl) ?>" alt="<?= $e($project['title']) ?>" loading="lazy" onerror="this.remove()">
@@ -231,16 +232,20 @@ include __DIR__ . '/../partials/icons.php';
                     <span class="hx-status hx-status-<?= $status[1] ?>"><?= $status[0] ?></span>
                 </a>
                 <div class="hx-project-body">
-                    <h3><a href="<?= $e($detailUrl) ?>" target="_blank" rel="noopener"><?= $e($project['title']) ?></a></h3>
+                    <h3><a href="<?= $e($detailUrl) ?>"><?= $e($project['title']) ?></a></h3>
                     <p><?= $e(mb_strimwidth(strip_tags($project['description'] ?? ''), 0, 110, '…')) ?></p>
                     <div class="hx-progress" role="img" aria-label="Progres pengerjaan <?= $progress ?> persen">
                         <div class="hx-progress-meta"><span>Progres pengerjaan</span><strong><?= $progress ?>%</strong></div>
                         <div class="hx-progress-bar"><span style="width:<?= $progress ?>%"></span></div>
                     </div>
                     <div class="hx-project-actions">
-                        <a href="<?= $e($detailUrl) ?>" target="_blank" rel="noopener" class="hx-link hx-link-sm">Lihat detail <?= $i('arrow', 14) ?></a>
-                        <?php if (!empty($project['link'])): ?>
+                        <a href="<?= $e($detailUrl) ?>" class="hx-link hx-link-sm">Lihat detail <?= $i('arrow', 14) ?></a>
+                        <?php if ($canDirect): ?>
                         <a href="<?= $e($project['link']) ?>" target="_blank" rel="noopener" class="hx-icon-btn" title="Kunjungi website" aria-label="Kunjungi website proyek"><?= $i('external', 16) ?></a>
+                        <?php else: ?>
+                        <span class="hx-proj-priv-pill" title="Akses langsung bersifat privat (tanpa tautan direct)">
+                            <?= $i('lock', 13) ?><span>Privat</span>
+                        </span>
                         <?php endif; ?>
                     </div>
                 </div>
