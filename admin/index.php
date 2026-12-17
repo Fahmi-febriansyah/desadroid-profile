@@ -12,7 +12,8 @@ $recent_articles = [];
 $recent_messages = [];
 
 try {
-    $artikel_count = (int)($pdo->query('SELECT COUNT(*) as count FROM articles WHERE status = "published"')->fetch()['count'] ?? 0);
+    if ($pdo) {
+        $artikel_count = (int)($pdo->query('SELECT COUNT(*) as count FROM articles WHERE status = "published"')->fetch()['count'] ?? 0);
     $draft_count = (int)($pdo->query('SELECT COUNT(*) as count FROM articles WHERE status = "draft"')->fetch()['count'] ?? 0);
     $total_views = (int)($pdo->query('SELECT SUM(views) as total FROM articles')->fetch()['total'] ?? 0);
     $project_count = (int)($pdo->query('SELECT COUNT(*) as count FROM projects')->fetch()['count'] ?? 0);
@@ -32,6 +33,9 @@ try {
         ORDER BY created_at DESC
         LIMIT 5
     ')->fetchAll();
+    } else {
+        $error = 'Koneksi database belum tersedia saat ini.';
+    }
 } catch (Exception $e) {
     $error = 'Error: ' . $e->getMessage();
 }
@@ -52,6 +56,7 @@ try {
         <a href="./artikel/create.php" class="btn adm-btn-light">+ Tulis Artikel</a>
         <a href="./client/create.php" class="btn adm-btn-ghost-light">+ Tambah Klien</a>
         <a href="./outgoing_letters/create.php" class="btn adm-btn-ghost-light">+ Buat Surat</a>
+        <a href="./email/" class="btn adm-btn-ghost-light">Kirim Email</a>
     </div>
 </section>
 
@@ -185,7 +190,10 @@ try {
                         </div>
                         <span class="adm-msg-email"><?= htmlspecialchars($msg['email']) ?></span>
                         <p class="adm-msg-body"><?= htmlspecialchars(mb_strimwidth($msg['message'] ?? '', 0, 95, '…')) ?></p>
-                        <span class="adm-msg-date"><?= date('d M Y, H:i', strtotime($msg['created_at'])) ?></span>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.35rem;">
+                            <span class="adm-msg-date"><?= date('d M Y, H:i', strtotime($msg['created_at'])) ?></span>
+                            <a href="./email/?to=<?= urlencode($msg['email']) ?>&name=<?= urlencode($msg['name']) ?>&contact_id=<?= (int)$msg['id'] ?>" class="btn btn-secondary btn-sm">Balas Email</a>
+                        </div>
                     </div>
                 <?php endforeach; ?>
             </div>

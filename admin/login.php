@@ -253,6 +253,10 @@ $siteRootUrl = empty($siteRootSegs) ? '' : '/' . implode('/', array_map('rawurle
                 <div class="alert">Sesi kamu berakhir karena tidak aktif. Silakan masuk kembali.</div>
             <?php endif; ?>
 
+            <?php if (isset($_GET['reset'])): ?>
+                <div class="alert" style="background:#e4f7ec;color:#14532d;border-color:#b6e6c8;">Password berhasil diperbarui. Silakan masuk dengan password baru Anda.</div>
+            <?php endif; ?>
+
             <form method="POST">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($loginCsrf) ?>">
                 <div class="form-group">
@@ -260,7 +264,10 @@ $siteRootUrl = empty($siteRootSegs) ? '' : '/' . implode('/', array_map('rawurle
                     <input type="text" id="username" name="username" placeholder="Masukkan username" value="<?= htmlspecialchars($_POST['username'] ?? '') ?>" required autofocus autocomplete="username">
                 </div>
                 <div class="form-group">
-                    <label for="password">Password</label>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.45rem;">
+                        <label for="password" style="margin-bottom:0;">Password</label>
+                        <a href="./forgot-password.php" style="font-size:.82rem;font-weight:700;color:#1f5fe0;text-decoration:none;">Lupa password?</a>
+                    </div>
                     <div class="password-wrapper">
                         <input type="password" id="password" name="password" placeholder="Masukkan password" required autocomplete="current-password">
                         <button type="button" class="password-toggle" id="toggle-password" aria-label="Tampilkan password">

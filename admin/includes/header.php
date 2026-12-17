@@ -11,6 +11,7 @@ $is_project = $current_dir === 'project';
 $is_client = $current_dir === 'client';
 $is_admins = $current_dir === 'admins';
 $is_letters = $current_dir === 'outgoing_letters';
+$is_email = $current_dir === 'email';
 
 // Generate correct absolute site root and admin base for pretty admin URLs
 $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME']);
@@ -88,6 +89,12 @@ $adminInitial = strtoupper(mb_substr(trim($adminName), 0, 1) ?: 'A');
                     <a href="<?= htmlspecialchars($adminBase . '/outgoing_letters/list') ?>" class="<?= $is_letters ? 'active' : '' ?>">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                         <span>Surat Keluar</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="<?= htmlspecialchars($adminBase . '/email/') ?>" class="<?= $is_email ? 'active' : '' ?>">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        <span>Kirim Email</span>
                     </a>
                 </li>
                 <li>
