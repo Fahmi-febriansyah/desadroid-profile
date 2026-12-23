@@ -28,7 +28,7 @@
                     </li>
                     <li>
                         <span class="hx-contact-ico"><?= $i('phone', 20) ?></span>
-                        <span><small>Telepon / WhatsApp (respon cepat)</small><a href="<?= $e($waLink) ?>" target="_blank" rel="noopener">+62 896 6970 9021</a></span>
+                        <span><small>Telepon / WhatsApp (respon cepat)</small><a href="<?= $e($waLink) ?>" target="_blank" rel="noopener">+62 851 8325 2240</a></span>
                     </li>
                     <li>
                         <span class="hx-contact-ico"><?= $i('pin', 20) ?></span>

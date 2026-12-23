@@ -149,7 +149,7 @@ $navIs = function (string $slug) use ($relPath): string {
           "logo": "https://desadroid.com/src/icon/icon.png",
           "image": "https://desadroid.com/src/img/DESADROID.jpg",
           "description": "Konsultan IT profesional dan penyedia jasa pembuatan website modern, aplikasi mobile, solusi IoT, serta arsitektur sistem digital scalable di Bogor.",
-          "telephone": "+6289669709021",
+          "telephone": "+6285183252240",
           "email": "consulting@desadroid.com",
           "priceRange": "$$",
           "address": {
@@ -307,7 +307,7 @@ $navIs = function (string $slug) use ($relPath): string {
                     <ul style="color: var(--text2); font-size: 0.92rem; line-height: 1.6;">
                         <li style="margin-bottom: 0.5rem;"><strong style="color: var(--text);">Kantor:</strong> Cikeas Udik, Kabupaten Bogor, Jawa Barat</li>
                         <li style="margin-bottom: 0.5rem;"><strong style="color: var(--text);">Email:</strong> <a href="mailto:consulting@desadroid.com">consulting@desadroid.com</a></li>
-                        <li style="margin-bottom: 0.5rem;"><strong style="color: var(--text);">WhatsApp:</strong> <a href="https://wa.me/6289669709021" target="_blank" rel="noopener">+62 896 6970 9021</a></li>
+                        <li style="margin-bottom: 0.5rem;"><strong style="color: var(--text);">WhatsApp:</strong> <a href="https://wa.me/6285183252240" target="_blank" rel="noopener">+62 851 8325 2240</a></li>
                         <li><strong style="color: var(--text);">Jam Kerja:</strong> Sen - Jum 09:00 - 18:00 WIB</li>
                     </ul>
                 </div>

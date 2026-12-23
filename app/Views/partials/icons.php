@@ -5,7 +5,7 @@
  * Menyediakan: $i(nama, ukuran, class), $e(teks), $b (base URL), $waLink
  */
 $b = $b ?? ($baseDirUrl ?: '');
-$waLink = $waLink ?? ('https://wa.me/6289669709021?text=' . rawurlencode('Halo Desadroid, saya ingin berkonsultasi tentang proyek digital saya.'));
+$waLink = $waLink ?? ('https://wa.me/6285183252240?text=' . rawurlencode('Halo Desadroid, saya ingin berkonsultasi tentang proyek digital saya.'));
 
 $ico = [
     'arrow'    => '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',

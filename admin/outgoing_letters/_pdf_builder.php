@@ -110,7 +110,7 @@ function buildOutgoingLetterPdf(PDO $pdo, int $id): array
         <?php endif; ?>
         <div class="title">
             <h1>DESADROID IT CONSULTANT</h1>
-            <p>IT Development &amp; Digital Solutions<br>Jl. Letda Natsir, Cikeas Udik, Nagrak, Kabupaten Bogor, Jawa Barat<br>e-mail: consulting@desadroid.com · Telp: 0896-6970-9021</p>
+            <p>IT Development &amp; Digital Solutions<br>Jl. Letda Natsir, Cikeas Udik, Nagrak, Kabupaten Bogor, Jawa Barat<br>e-mail: consulting@desadroid.com · Telp: 085183252240</p>
         </div>
     </div>
 
