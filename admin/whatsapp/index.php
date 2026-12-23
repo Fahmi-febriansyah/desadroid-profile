@@ -320,7 +320,12 @@ if ($pdo) {
                                 <?php if ($row['status'] === 'sent'): ?>
                                     <span class="adm-badge adm-badge-green">Terkirim</span>
                                 <?php else: ?>
-                                    <span class="adm-badge" style="background:#fee2e2;color:#b91c1c;" title="<?= htmlspecialchars($row['error_message'] ?? '') ?>">Gagal</span>
+                                    <span class="adm-badge" style="background:#fee2e2;color:#b91c1c;">Gagal</span>
+                                    <?php if (!empty($row['error_message'])): ?>
+                                        <div style="font-size:.75rem;color:#991b1b;margin-top:.25rem;max-width:240px;line-height:1.35;">
+                                            <?= htmlspecialchars(mb_strimwidth((string)$row['error_message'], 0, 110, '…')) ?>
+                                        </div>
+                                    <?php endif; ?>
                                 <?php endif; ?>
                             </td>
                             <td><?= date('d M Y, H:i', strtotime($row['created_at'])) ?></td>
