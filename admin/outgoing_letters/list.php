@@ -51,11 +51,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id']) && is_nu
     }
 }
 
-try {
-    $stmt = $pdo->query('SELECT o.*, u.full_name FROM outgoing_letters o LEFT JOIN admin_users u ON o.created_by = u.id ORDER BY o.created_at DESC');
-    $letters = $stmt->fetchAll();
-} catch(Exception $e) {
-    $error = 'Error: ' . $e->getMessage();
+$letters = [];
+if ($pdo) {
+    try {
+        $stmt = $pdo->query('SELECT o.*, u.full_name FROM outgoing_letters o LEFT JOIN admin_users u ON o.created_by = u.id ORDER BY o.created_at DESC');
+        $letters = $stmt->fetchAll();
+    } catch(Exception $e) {
+        $error = 'Error: ' . $e->getMessage();
+    }
+} else {
+    $error = $error ?: 'Koneksi database belum tersedia.';
 }
 ?>
 
@@ -111,6 +116,12 @@ try {
                                         <input type="hidden" name="delete_id" value="<?= $l['id'] ?>">
                                         <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
                                     </form>
+                                    <button type="button"
+                                            class="btn btn-primary btn-sm btn-send-wa"
+                                            data-id="<?= $l['id'] ?>"
+                                            data-num="<?= htmlspecialchars($l['letter_number']) ?>"
+                                            data-title="<?= htmlspecialchars($l['title']) ?>"
+                                            data-recipient="<?= htmlspecialchars($l['recipient'] ?? '') ?>">Kirim WA</button>
                                     <button class="btn btn-secondary btn-sm btn-ttd" data-id="<?= $l['id'] ?>" data-sign="<?= htmlspecialchars($l['signature_file'] ?? '') ?>">TTD</button>
                                     <a href="./preview.php?id=<?= $l['id'] ?>" target="_blank" class="btn btn-primary btn-sm">Preview</a>
                                 </div>
@@ -124,6 +135,90 @@ try {
 </div>
 
 <?php require_once '../includes/footer.php'; ?>
+
+<div id="waLetterModal" style="display:none;position:fixed;inset:0;background:rgba(15,27,51,0.5);align-items:center;justify-content:center;padding:1rem;z-index:1100;">
+    <div style="background:#fff;padding:1.5rem;border-radius:16px;max-width:520px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,0.2);">
+        <h3 style="margin-top:0;margin-bottom:.35rem;">Kirim Surat PDF ke WhatsApp</h3>
+        <p id="waLetterMeta" style="color:#64748b;font-size:.86rem;margin-bottom:1rem;"></p>
+        <form id="waLetterForm">
+            <input type="hidden" id="waLetterId" value="">
+            <div class="form-group">
+                <label for="waLetterPhone">No. WhatsApp / Group JID Tujuan *</label>
+                <input type="text" id="waLetterPhone" required placeholder="0896... / 628... atau 120363...@g.us">
+            </div>
+            <div class="form-group">
+                <label for="waLetterCaption">Pesan Pengantar (Caption)</label>
+                <textarea id="waLetterCaption" rows="4"></textarea>
+            </div>
+            <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem;">
+                <button type="button" id="waLetterCancel" class="btn btn-secondary">Batal</button>
+                <button type="submit" id="waLetterSubmit" class="btn btn-primary">Kirim PDF ke WA</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    var waModal = document.getElementById('waLetterModal');
+    var waForm = document.getElementById('waLetterForm');
+    var waId = document.getElementById('waLetterId');
+    var waPhone = document.getElementById('waLetterPhone');
+    var waCaption = document.getElementById('waLetterCaption');
+    var waMeta = document.getElementById('waLetterMeta');
+    var waSubmit = document.getElementById('waLetterSubmit');
+
+    document.querySelectorAll('.btn-send-wa').forEach(function(btn){
+        btn.addEventListener('click', function(){
+            waId.value = this.dataset.id;
+            var rec = this.dataset.recipient || 'Bapak/Ibu';
+            waMeta.textContent = 'Surat: ' + this.dataset.num + ' — ' + this.dataset.title;
+            waPhone.value = '';
+            waCaption.value = 'Yth. ' + rec + ',\n\nBerikut kami kirimkan dokumen resmi *' + this.dataset.title + '* (No: ' + this.dataset.num + ') dari Desadroid IT Consultant.\n\nTerima kasih.';
+            waModal.style.display = 'flex';
+        });
+    });
+
+    document.getElementById('waLetterCancel').addEventListener('click', function(){
+        waModal.style.display = 'none';
+    });
+
+    waForm.addEventListener('submit', function(e){
+        e.preventDefault();
+        var origText = waSubmit.textContent;
+        waSubmit.disabled = true;
+        waSubmit.textContent = 'Mengirim PDF...';
+        var csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+
+        fetch('./send_wa.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrf
+            },
+            body: JSON.stringify({
+                letter_id: parseInt(waId.value || '0', 10),
+                phone: waPhone.value.trim(),
+                caption: waCaption.value.trim()
+            })
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.success) {
+                alert(res.message || 'PDF berhasil dikirim ke WhatsApp!');
+                waModal.style.display = 'none';
+            } else {
+                alert('Gagal: ' + (res.error || 'Terjadi kesalahan'));
+            }
+        })
+        .catch(() => { alert('Gagal menghubungi server.'); })
+        .finally(() => {
+            waSubmit.disabled = false;
+            waSubmit.textContent = origText;
+        });
+    });
+});
+</script>
 
 <div id="ttdModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);align-items:center;justify-content:center;padding:1rem;">
     <div style="background:#fff;padding:1rem;border-radius:8px;max-width:600px;width:100%;">

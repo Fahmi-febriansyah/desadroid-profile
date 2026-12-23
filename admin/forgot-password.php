@@ -2,9 +2,11 @@
 require_once '../config/db.php';
 sendAdminSecurityHeaders();
 require_once '../config/mail.php';
+require_once '../config/whatsapp.php';
 
 $error = '';
 $success = '';
+$channel = (($_POST['channel'] ?? $_GET['channel'] ?? 'email') === 'whatsapp') ? 'whatsapp' : 'email';
 
 $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
 $pos = strpos($script, '/admin');
@@ -27,62 +29,104 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $identifier = trim((string)($_POST['identifier'] ?? ''));
         if ($identifier === '') {
-            $error = 'Masukkan username atau email admin Anda.';
+            $error = 'Masukkan username, email, atau nomor WhatsApp admin Anda.';
         } else {
             $mailCfg = getMailConfig();
-            if ($mailCfg['password'] === '') {
-                $error = 'Konfigurasi SMTP server belum lengkap (SMTP_PASS kosong). Hubungi administrator.';
+            $waCfg   = getWhatsAppConfig();
+            if ($channel === 'email' && $mailCfg['password'] === '') {
+                $error = 'Konfigurasi SMTP server belum lengkap (SMTP_PASS kosong). Coba pilih kirim via WhatsApp atau hubungi administrator.';
+            } elseif ($channel === 'whatsapp' && $waCfg['password'] === '' && $waCfg['fonnte_token'] === '') {
+                $error = 'Konfigurasi WhatsApp Gateway GoWA belum lengkap (GOWA_PASS kosong). Coba pilih kirim via Email atau hubungi administrator.';
             } elseif (!$pdo) {
                 $error = 'Koneksi database sedang tidak tersedia.';
             } else {
                 $_SESSION['reset_requests'][] = $now;
                 try {
                     ensureAdminPasswordResetsTable($pdo);
+                    ensureAdminPhoneColumn($pdo);
 
-                    $stmt = $pdo->prepare('SELECT id, username, email, full_name, status FROM admin_users WHERE (username = ? OR email = ?) LIMIT 1');
-                    $stmt->execute([$identifier, $identifier]);
+                    $normalizedPhone = formatWhatsAppTarget($identifier);
+                    $stmt = $pdo->prepare('
+                        SELECT id, username, email, phone, full_name, role, status
+                        FROM admin_users
+                        WHERE username = ?
+                           OR email = ?
+                           OR (? != "" AND phone IS NOT NULL AND phone != "" AND phone = ?)
+                        LIMIT 1
+                    ');
+                    $stmt->execute([$identifier, $identifier, $normalizedPhone, $normalizedPhone]);
                     $user = $stmt->fetch();
 
-                    if ($user && ($user['status'] ?? '') === 'active' && filter_var((string)$user['email'], FILTER_VALIDATE_EMAIL)) {
-                        $rawToken  = bin2hex(random_bytes(32));
-                        $tokenHash = hash('sha256', $rawToken);
-                        $expiresAt = date('Y-m-d H:i:s', $now + 1800); // 30 menit
+                    if ($user && ($user['status'] ?? '') === 'active') {
+                        $emailTarget = trim((string)($user['email'] ?? ''));
+                        $waTarget = !empty($user['phone'])
+                            ? formatWhatsAppTarget((string)$user['phone'])
+                            : (($user['role'] ?? '') === 'admin' ? trim((string)($waCfg['wa_admin'] ?? '')) : '');
 
-                        // Tandai token lama milik admin ini agar tidak dipakai ulang
-                        $inv = $pdo->prepare('UPDATE admin_password_resets SET used_at = ? WHERE admin_id = ? AND used_at IS NULL');
-                        $inv->execute([date('Y-m-d H:i:s', $now), (int)$user['id']]);
+                        $canDeliver = ($channel === 'email' && filter_var($emailTarget, FILTER_VALIDATE_EMAIL))
+                            || ($channel === 'whatsapp' && !empty(parseWhatsAppTargets($waTarget)));
 
-                        $ins = $pdo->prepare('INSERT INTO admin_password_resets (admin_id, token_hash, expires_at) VALUES (?, ?, ?)');
-                        $ins->execute([(int)$user['id'], $tokenHash, $expiresAt]);
+                        if ($canDeliver) {
+                            $rawToken  = bin2hex(random_bytes(32));
+                            $tokenHash = hash('sha256', $rawToken);
+                            $expiresAt = date('Y-m-d H:i:s', $now + 1800);
 
-                        // Susun URL reset secara aman dari host tervalidasi atau SITE_URL
-                        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-                            || (($_SERVER['SERVER_PORT'] ?? '') == 443)
-                            || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-                        $rawHost = (string)($_SERVER['HTTP_HOST'] ?? '');
-                        $safeHost = preg_match('/^[a-zA-Z0-9.\-:]+$/', $rawHost)
-                            ? $rawHost
-                            : (string)(parse_url($mailCfg['site_url'], PHP_URL_HOST) ?: 'desadroid.com');
-                        $scheme = $isHttps ? 'https' : 'http';
-                        $resetUrl = $scheme . '://' . $safeHost . $adminBase . '/reset-password.php?token=' . urlencode($rawToken);
+                            $inv = $pdo->prepare('UPDATE admin_password_resets SET used_at = ? WHERE admin_id = ? AND used_at IS NULL');
+                            $inv->execute([date('Y-m-d H:i:s', $now), (int)$user['id']]);
 
-                        $displayName = trim((string)($user['full_name'] ?: $user['username']));
-                        $msg = "Halo {$displayName},\n\nKami menerima permintaan untuk mengatur ulang (reset) password akun Admin Desadroid Anda (username: {$user['username']}).\n\nKlik tombol di bawah ini untuk membuat password baru. Link ini hanya berlaku selama 30 menit dan hanya dapat digunakan satu kali.\n\nJika Anda tidak merasa meminta reset password, abaikan saja email ini—password lama Anda tetap aman.";
+                            $ins = $pdo->prepare('INSERT INTO admin_password_resets (admin_id, token_hash, expires_at) VALUES (?, ?, ?)');
+                            $ins->execute([(int)$user['id'], $tokenHash, $expiresAt]);
 
-                        $res = sendDesadroidEmail(
-                            (string)$user['email'],
-                            $displayName,
-                            'Reset Password Admin — Desadroid Consulting',
-                            $msg,
-                            $resetUrl,
-                            'Reset Password Sekarang'
-                        );
-                        if (!$res['success']) {
-                            error_log('Forgot password email failed: ' . ($res['error'] ?? 'unknown'));
+                            $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                                || (($_SERVER['SERVER_PORT'] ?? '') == 443)
+                                || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+                            $rawHost = (string)($_SERVER['HTTP_HOST'] ?? '');
+                            $safeHost = preg_match('/^[a-zA-Z0-9.\-:]+$/', $rawHost)
+                                ? $rawHost
+                                : (string)(parse_url($mailCfg['site_url'], PHP_URL_HOST) ?: 'desadroid.com');
+                            $scheme = $isHttps ? 'https' : 'http';
+                            $resetUrl = $scheme . '://' . $safeHost . $adminBase . '/reset-password.php?token=' . urlencode($rawToken);
+
+                            $displayName = trim((string)($user['full_name'] ?: $user['username']));
+
+                            if ($channel === 'whatsapp') {
+                                $waMsg = "*[RESET PASSWORD ADMIN - DESADROID]*\n\n"
+                                    . "Halo *{$displayName}*,\n"
+                                    . "Kami menerima permintaan reset password untuk akun admin *{$user['username']}*.\n\n"
+                                    . "Buka tautan berikut (berlaku 30 menit, sekali pakai):\n{$resetUrl}\n\n"
+                                    . "_Jika Anda tidak merasa meminta reset password, abaikan pesan ini._";
+
+                                $waRes = gowaSendText($waTarget, $waMsg, $pdo, [
+                                    'recipient_name' => $displayName,
+                                ]);
+                                if (empty($waRes['success'])) {
+                                    waWriteLog('WARN', 'Forgot password WA failed (' . ($waRes['error'] ?? 'unknown') . '); checking email fallback.');
+                                    if (filter_var($emailTarget, FILTER_VALIDATE_EMAIL) && ($mailCfg['password'] ?? '') !== '') {
+                                        $fbMsg = "Halo {$displayName},\n\nKami menerima permintaan untuk mengatur ulang (reset) password akun Admin Desadroid Anda (username: {$user['username']}).\n\nLink ini berlaku 30 menit dan hanya dapat digunakan satu kali.\n\nJika Anda tidak merasa meminta reset password, abaikan email ini.";
+                                        sendDesadroidEmail($emailTarget, $displayName, 'Reset Password Admin — Desadroid Consulting', $fbMsg, $resetUrl, 'Reset Password Sekarang');
+                                    }
+                                }
+                            } else {
+                                $msg = "Halo {$displayName},\n\nKami menerima permintaan untuk mengatur ulang (reset) password akun Admin Desadroid Anda (username: {$user['username']}).\n\nKlik tombol di bawah ini untuk membuat password baru. Link ini hanya berlaku selama 30 menit dan hanya dapat digunakan satu kali.\n\nJika Anda tidak merasa meminta reset password, abaikan saja email ini—password lama Anda tetap aman.";
+
+                                $res = sendDesadroidEmail(
+                                    $emailTarget,
+                                    $displayName,
+                                    'Reset Password Admin — Desadroid Consulting',
+                                    $msg,
+                                    $resetUrl,
+                                    'Reset Password Sekarang'
+                                );
+                                if (!$res['success']) {
+                                    error_log('Forgot password email failed: ' . ($res['error'] ?? 'unknown'));
+                                }
+                            }
                         }
                     }
 
-                    $success = 'Jika akun aktif dan email terdaftar, tautan reset password (berlaku 30 menit) telah dikirim. Silakan periksa kotak masuk atau folder spam Anda.';
+                    $success = $channel === 'whatsapp'
+                        ? 'Jika akun aktif dan nomor WhatsApp terdaftar, tautan reset password (berlaku 30 menit) telah dikirim ke WhatsApp Anda.'
+                        : 'Jika akun aktif dan email terdaftar, tautan reset password (berlaku 30 menit) telah dikirim. Silakan periksa kotak masuk atau folder spam Anda.';
                 } catch (Exception $e) {
                     error_log('Forgot password error: ' . $e->getMessage());
                     $error = 'Terjadi kesalahan saat memproses permintaan. Silakan coba lagi.';
@@ -246,8 +290,21 @@ $formCsrf = adminCsrfToken();
             <form method="POST">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($formCsrf) ?>">
                 <div class="form-group">
-                    <label for="identifier">Username atau Email Admin</label>
-                    <input type="text" id="identifier" name="identifier" placeholder="Contoh: admin atau consulting@desadroid.com" value="<?= htmlspecialchars($_POST['identifier'] ?? '') ?>" required autofocus autocomplete="username">
+                    <label>Metode Pengiriman Tautan Reset</label>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.35rem;">
+                        <label style="display:flex;align-items:center;gap:.45rem;padding:.65rem .8rem;border:1.5px solid rgba(15,27,51,.12);border-radius:12px;background:#fbf8f2;cursor:pointer;margin:0;font-weight:600;">
+                            <input type="radio" name="channel" value="email" <?= $channel === 'email' ? 'checked' : '' ?> style="width:auto;">
+                            <span>Email Resmi</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:.45rem;padding:.65rem .8rem;border:1.5px solid rgba(15,27,51,.12);border-radius:12px;background:#fbf8f2;cursor:pointer;margin:0;font-weight:600;">
+                            <input type="radio" name="channel" value="whatsapp" <?= $channel === 'whatsapp' ? 'checked' : '' ?> style="width:auto;">
+                            <span>WhatsApp (GoWA)</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="identifier">Username, Email, atau No. WhatsApp Admin</label>
+                    <input type="text" id="identifier" name="identifier" placeholder="Contoh: admin / consulting@desadroid.com / 0896..." value="<?= htmlspecialchars($_POST['identifier'] ?? '') ?>" required autofocus autocomplete="username">
                 </div>
                 <button type="submit" class="btn-login">Kirim Link Reset Password</button>
             </form>

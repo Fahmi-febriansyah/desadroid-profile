@@ -120,8 +120,9 @@ class ContactController extends Controller
         // Record submission time for rate-limiting
         $_SESSION['msg_history'][] = $now;
 
-        // 8. Attempt email notification via PHPMailer if vendor is loaded
+        // 8. Attempt email & WhatsApp notifications (non-blocking if gateway unavailable)
         $this->sendEmailNotification($name, $email, $phone, $message);
+        $this->sendWhatsAppNotification($name, $email, $phone, $message);
 
         $_SESSION['contact_flash'] = [
             'type' => 'success',
@@ -168,6 +169,35 @@ class ContactController extends Controller
             @$mail->send();
         } catch (\Throwable $e) {
             error_log('Contact notification email error: ' . $e->getMessage());
+        }
+    }
+
+    private function sendWhatsAppNotification(string $name, string $email, string $phone, string $message): void
+    {
+        $waHelper = dirname(__DIR__, 2) . '/config/whatsapp.php';
+        if (!is_file($waHelper)) {
+            return;
+        }
+        try {
+            require_once $waHelper;
+            $waCfg = getWhatsAppConfig();
+            $target = trim((string)($waCfg['wa_admin'] ?? ''));
+            if ($target === '' || ($waCfg['password'] === '' && $waCfg['fonnte_token'] === '')) {
+                return;
+            }
+
+            $waBody = "*[PESAN KONTAK BARU - DESADROID.COM]*\n\n"
+                . "*Nama:* {$name}\n"
+                . "*Email:* {$email}\n"
+                . "*No. Telp / WA:* " . ($phone !== '' ? $phone : '-') . "\n\n"
+                . "*Pesan:*\n{$message}\n\n"
+                . "Balas cepat lewat Admin: {$waCfg['site_url']}/admin/whatsapp/";
+
+            gowaSendText($target, $waBody, \App\Core\Model::getPdo(), [
+                'recipient_name' => 'Admin Desadroid',
+            ]);
+        } catch (\Throwable $e) {
+            error_log('Contact notification WhatsApp error: ' . $e->getMessage());
         }
     }
 }

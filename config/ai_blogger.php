@@ -6,6 +6,8 @@
  * menyimpan artikel ke database secara aman.
  */
 
+require_once __DIR__ . '/whatsapp.php';
+
 if (!function_exists('aiLoadEnvCandidates')) {
     function aiLoadEnvCandidates(array $paths): array
     {
@@ -348,33 +350,22 @@ if (!function_exists('aiResolveAuthorId')) {
 }
 
 if (!function_exists('aiSendWhatsApp')) {
-    function aiSendWhatsApp(string $token, string $number, string $message): bool
+    function aiSendWhatsApp(?PDO $pdo, string $target, string $message, string $localImageRel = '', array $meta = []): bool
     {
-        $digits = preg_replace('/\D/', '', $number);
-        if (strpos($digits, '0') === 0) {
-            $digits = '62' . substr($digits, 1);
-        }
-        if ($digits === '' || $token === '' || !function_exists('curl_init')) {
+        if ($target === '' || $message === '') {
             return false;
         }
-        $curl = curl_init();
-        curl_setopt_array($curl, [
-            CURLOPT_URL => 'https://api.fonnte.com/send',
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_TIMEOUT => 20,
-            CURLOPT_POSTFIELDS => http_build_query([
-                'target'  => $digits,
-                'message' => $message,
-            ]),
-            CURLOPT_HTTPHEADER => [
-                'Authorization: ' . $token,
-            ],
-        ]);
-        $resp = curl_exec($curl);
-        $err = curl_error($curl);
-        curl_close($curl);
-        return !$err && $resp !== false;
+        if ($localImageRel !== '') {
+            $imgAbs = dirname(__DIR__) . '/' . ltrim($localImageRel, '/');
+            if (is_file($imgAbs)) {
+                $imgRes = gowaSendImage($target, $imgAbs, $message, $pdo, $meta);
+                if (!empty($imgRes['success'])) {
+                    return true;
+                }
+            }
+        }
+        $txtRes = gowaSendText($target, $message, $pdo, $meta);
+        return !empty($txtRes['success']);
     }
 }
 
@@ -471,15 +462,22 @@ Kembalikan HANYA JSON valid dengan format persis seperti ini:
         }
 
         $waNotified = null;
-        if (!empty($options['send_wa'] ?? true) && $cfg['fonnte_token'] !== '' && $cfg['wa_admin'] !== '') {
+        $waCfg = getWhatsAppConfig();
+        $waTarget = trim((string)($cfg['wa_admin'] ?: $waCfg['wa_admin']));
+        $canSendWa = ($waCfg['password'] !== '' || $cfg['fonnte_token'] !== '');
+        if (!empty($options['send_wa'] ?? true) && $waTarget !== '' && $canSendWa) {
             $statusLabel = $status === 'published' ? 'TERBIT OTOMATIS' : 'DRAFT (PERLU REVIEW)';
-            $waMessage = "[AI AUTO BLOGGER - {$statusLabel}]\n\n"
-                . "Judul: {$gen['title']}\n"
-                . "Kategori: {$gen['category']}\n\n"
+            $waMessage = "*[AI AUTO BLOGGER - {$statusLabel}]*\n\n"
+                . "*Judul:* {$gen['title']}\n"
+                . "*Kategori:* {$gen['category']}\n\n"
                 . "{$gen['excerpt']}\n\n"
                 . "Link: {$cfg['site_url']}/artikel/{$slug}\n"
                 . "ID Artikel: #{$articleId}";
-            $waNotified = aiSendWhatsApp($cfg['fonnte_token'], $cfg['wa_admin'], $waMessage);
+            $waNotified = aiSendWhatsApp($pdo, $waTarget, $waMessage, (string)$featuredImage, [
+                'recipient_name'         => 'Admin Desadroid',
+                'email_fallback_to'      => $waCfg['fallback_email'] ?? '',
+                'email_fallback_subject' => 'Notifikasi AI Auto Blogger — ' . $gen['title'],
+            ]);
             if (!$waNotified) {
                 error_log('AI Blogger: Artikel #' . $articleId . ' tersimpan, tapi gagal kirim WA.');
             }

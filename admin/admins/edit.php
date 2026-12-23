@@ -1,7 +1,12 @@
 <?php
 $page_title = 'Edit Admin';
 require_once '../../config/db.php';
+require_once '../../config/whatsapp.php';
 require_once '../includes/header.php';
+
+if ($pdo) {
+    ensureAdminPhoneColumn($pdo);
+}
 
 $id = intval($_GET['id'] ?? 0);
 $isSuperAdmin = ($_SESSION['admin_role'] ?? '') === 'admin';
@@ -18,7 +23,7 @@ $errors = [];
 $success = '';
 
 try {
-    $stmt = $pdo->prepare('SELECT id, username, email, full_name, role, status FROM admin_users WHERE id = ? LIMIT 1');
+    $stmt = $pdo->prepare('SELECT id, username, email, phone, full_name, role, status FROM admin_users WHERE id = ? LIMIT 1');
     $stmt->execute([$id]);
     $admin = $stmt->fetch();
     if (!$admin) {
@@ -37,6 +42,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $admin) {
         $username = trim($_POST['username'] ?? $admin['username']);
         $full_name = trim($_POST['full_name'] ?? '');
         $email = trim($_POST['email'] ?? '');
+        $rawPhone = trim($_POST['phone'] ?? '');
+        $phone = $rawPhone !== '' ? formatWhatsAppTarget($rawPhone) : '';
         $newPassword = $_POST['password'] ?? '';
         $role = $isSuperAdmin && in_array($_POST['role'] ?? '', ['admin', 'editor'], true)
             ? $_POST['role']
@@ -49,6 +56,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $admin) {
             $errors[] = 'Username dan Nama Lengkap wajib diisi.';
         } elseif ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors[] = 'Format email tidak valid.';
+        } elseif ($rawPhone !== '' && $phone === '') {
+            $errors[] = 'Format nomor WhatsApp tidak valid.';
         } elseif ($newPassword !== '' && strlen($newPassword) < 6) {
             $errors[] = 'Password baru minimal 6 karakter.';
         }
@@ -67,13 +76,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $admin) {
 
         if (empty($errors)) {
             try {
+                $phoneVal = $phone !== '' ? $phone : null;
                 if ($newPassword !== '') {
                     $hash = password_hash($newPassword, PASSWORD_DEFAULT);
-                    $upd = $pdo->prepare('UPDATE admin_users SET username = ?, email = ?, full_name = ?, role = ?, status = ?, password = ? WHERE id = ?');
-                    $upd->execute([$username, $email, $full_name, $role, $status, $hash, $id]);
+                    $upd = $pdo->prepare('UPDATE admin_users SET username = ?, email = ?, phone = ?, full_name = ?, role = ?, status = ?, password = ? WHERE id = ?');
+                    $upd->execute([$username, $email, $phoneVal, $full_name, $role, $status, $hash, $id]);
                 } else {
-                    $upd = $pdo->prepare('UPDATE admin_users SET username = ?, email = ?, full_name = ?, role = ?, status = ? WHERE id = ?');
-                    $upd->execute([$username, $email, $full_name, $role, $status, $id]);
+                    $upd = $pdo->prepare('UPDATE admin_users SET username = ?, email = ?, phone = ?, full_name = ?, role = ?, status = ? WHERE id = ?');
+                    $upd->execute([$username, $email, $phoneVal, $full_name, $role, $status, $id]);
                 }
 
                 if ($isSelf) {
@@ -84,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $admin) {
                 }
 
                 $success = 'Akun admin berhasil diperbarui.';
-                $stmt = $pdo->prepare('SELECT id, username, email, full_name, role, status FROM admin_users WHERE id = ? LIMIT 1');
+                $stmt = $pdo->prepare('SELECT id, username, email, phone, full_name, role, status FROM admin_users WHERE id = ? LIMIT 1');
                 $stmt->execute([$id]);
                 $admin = $stmt->fetch();
             } catch (Exception $e) {
@@ -122,6 +132,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $admin) {
         <div class="form-group">
             <label for="email">Email</label>
             <input type="email" id="email" name="email" value="<?= htmlspecialchars($admin['email']) ?>">
+        </div>
+        <div class="form-group">
+            <label for="phone">No. WhatsApp <small style="font-weight:500;color:#64748b;">(opsional, untuk Reset Password via WA)</small></label>
+            <input type="text" id="phone" name="phone" placeholder="0896... / 628..." value="<?= htmlspecialchars($admin['phone'] ?? '') ?>">
         </div>
         <div class="form-group">
             <label for="password">Password Baru <small style="font-weight:500;color:#64748b;">(kosongkan jika tidak ingin mengubah)</small></label>

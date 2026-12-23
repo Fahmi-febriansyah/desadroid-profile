@@ -1,7 +1,12 @@
 <?php
 $page_title = 'Tambah Admin';
 require_once '../../config/db.php';
+require_once '../../config/whatsapp.php';
 require_once '../includes/header.php';
+
+if ($pdo) {
+    ensureAdminPhoneColumn($pdo);
+}
 
 $errors = [];
 $success = '';
@@ -21,6 +26,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $username = trim($_POST['username'] ?? '');
         $full_name = trim($_POST['full_name'] ?? '');
         $email = trim($_POST['email'] ?? '');
+        $rawPhone = trim($_POST['phone'] ?? '');
+        $phone = $rawPhone !== '' ? formatWhatsAppTarget($rawPhone) : '';
         $password = $_POST['password'] ?? '';
         $role = in_array($_POST['role'] ?? '', ['admin', 'editor'], true) ? $_POST['role'] : 'editor';
         $status = in_array($_POST['status'] ?? '', ['active', 'inactive'], true) ? $_POST['status'] : 'active';
@@ -31,6 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = 'Password minimal 6 karakter.';
         } elseif ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors[] = 'Format email tidak valid.';
+        } elseif ($rawPhone !== '' && $phone === '') {
+            $errors[] = 'Format nomor WhatsApp tidak valid.';
         }
 
         if (empty($errors)) {
@@ -48,8 +57,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (empty($errors)) {
             try {
                 $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-                $insert = $pdo->prepare('INSERT INTO admin_users (username, email, password, full_name, role, status, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())');
-                $insert->execute([$username, $email, $hashedPassword, $full_name, $role, $status]);
+                $insert = $pdo->prepare('INSERT INTO admin_users (username, email, phone, password, full_name, role, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())');
+                $insert->execute([$username, $email, $phone !== '' ? $phone : null, $hashedPassword, $full_name, $role, $status]);
                 header('Location: ./list.php');
                 exit;
             } catch (Exception $e) {
@@ -83,6 +92,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="form-group">
             <label for="email">Email</label>
             <input type="email" id="email" name="email" value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
+        </div>
+        <div class="form-group">
+            <label for="phone">No. WhatsApp (Opsional, untuk Reset Password via WA)</label>
+            <input type="text" id="phone" name="phone" placeholder="0896... / 628..." value="<?= htmlspecialchars($_POST['phone'] ?? '') ?>">
         </div>
         <div class="form-group">
             <label for="password">Password (minimal 6 karakter) *</label>

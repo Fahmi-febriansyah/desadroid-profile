@@ -28,7 +28,7 @@ try {
     ')->fetchAll();
 
     $recent_messages = $pdo->query('
-        SELECT id, name, email, message, status, created_at
+        SELECT id, name, email, phone, message, status, created_at
         FROM contact_messages
         ORDER BY created_at DESC
         LIMIT 5
@@ -58,6 +58,7 @@ try {
         <a href="./client/create.php" class="btn adm-btn-ghost-light">+ Tambah Klien</a>
         <a href="./outgoing_letters/create.php" class="btn adm-btn-ghost-light">+ Buat Surat</a>
         <a href="./email/" class="btn adm-btn-ghost-light">Kirim Email</a>
+        <a href="./whatsapp/" class="btn adm-btn-ghost-light">Kirim WA</a>
     </div>
 </section>
 
@@ -189,11 +190,16 @@ try {
                                 <?= ucfirst($msg['status'] ?? 'new') ?>
                             </span>
                         </div>
-                        <span class="adm-msg-email"><?= htmlspecialchars($msg['email']) ?></span>
+                        <span class="adm-msg-email"><?= htmlspecialchars($msg['email']) ?><?= !empty($msg['phone']) ? ' · ' . htmlspecialchars($msg['phone']) : '' ?></span>
                         <p class="adm-msg-body"><?= htmlspecialchars(mb_strimwidth($msg['message'] ?? '', 0, 95, '…')) ?></p>
-                        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.35rem;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.35rem;flex-wrap:wrap;">
                             <span class="adm-msg-date"><?= date('d M Y, H:i', strtotime($msg['created_at'])) ?></span>
-                            <a href="./email/?to=<?= urlencode($msg['email']) ?>&name=<?= urlencode($msg['name']) ?>&contact_id=<?= (int)$msg['id'] ?>" class="btn btn-secondary btn-sm">Balas Email</a>
+                            <div style="display:flex;gap:.35rem;">
+                                <?php if (!empty($msg['phone'])): ?>
+                                    <a href="./whatsapp/?to=<?= urlencode($msg['phone']) ?>&name=<?= urlencode($msg['name']) ?>&contact_id=<?= (int)$msg['id'] ?>" class="btn btn-primary btn-sm">Balas WA</a>
+                                <?php endif; ?>
+                                <a href="./email/?to=<?= urlencode($msg['email']) ?>&name=<?= urlencode($msg['name']) ?>&contact_id=<?= (int)$msg['id'] ?>" class="btn btn-secondary btn-sm">Balas Email</a>
+                            </div>
                         </div>
                     </div>
                 <?php endforeach; ?>
