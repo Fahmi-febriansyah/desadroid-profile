@@ -49,7 +49,7 @@ if(nav){
     window.addEventListener('scroll',()=>{
         const y=window.scrollY;
         nav.classList.toggle('scrolled', y>40);
-        nav.classList.toggle('nav-hidden', y>last && y>300);
+        nav.classList.toggle('nav-hidden', y>last && y>100);
         last=y;
     },{passive:true});
 }
