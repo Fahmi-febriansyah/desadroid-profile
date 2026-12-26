@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 88" fill="none">
+  <defs>
+    <linearGradient id="cdrBg" x1="10" y1="14" x2="70" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="14" width="60" height="60" rx="16" fill="url(#cdrBg)"/>
+  <path d="M34 34l-10 10 10 10M50 34l10 10-10 10M45 30l-6 28" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="86" y="46" fill="#0F1B33" font-family="'Plus Jakarta Sans','Inter',system-ui,sans-serif" font-size="26" font-weight="800" letter-spacing="-0.035em">Codero</text>
+  <text x="87" y="62" fill="#2563EB" font-family="'Inter',system-ui,sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.18em">TECH ACADEMY</text>
+</svg>

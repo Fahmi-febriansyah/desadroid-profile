@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 88" fill="none">
+  <rect x="12" y="14" width="60" height="60" rx="14" fill="#1D1B17"/>
+  <path d="M29 25h26v33.5l-3.25 2.75-3.25-2.75-3.25 2.75-3.25-2.75-3.25 2.75-3.25-2.75-3.25 2.75-3.25-2.75z" fill="#F5F0E6"/>
+  <rect x="33.5" y="31.5" width="17" height="2.8" rx="1.4" fill="#1D1B17"/>
+  <rect x="33.5" y="38" width="11.5" height="2.4" rx="1.2" fill="#9C9384"/>
+  <rect x="33.5" y="42.8" width="14.2" height="2.4" rx="1.2" fill="#9C9384"/>
+  <rect x="33.5" y="49.2" width="17" height="3.6" rx="1" fill="#B5461F"/>
+  <text x="86" y="46" fill="#1D1B17" font-family="'Plus Jakarta Sans','Inter',system-ui,sans-serif" font-size="25" font-weight="800" letter-spacing="-0.03em">Naungan</text>
+  <text x="87" y="62" fill="#B5461F" font-family="'Inter',system-ui,sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.18em">SMART POS</text>
+</svg>

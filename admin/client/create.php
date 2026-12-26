@@ -102,8 +102,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 
 <div class="form-group">
-<label>Foto Klien</label>
-<input type="file" name="image">
+<label>Logo Perusahaan / Foto Klien</label>
+<input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif">
+<small style="display:block;margin-top:4px;color:#64748b;">Unggah logo perusahaan (PNG/WEBP transparan disarankan) agar tampil otomatis di marquee Klien beranda.</small>
 </div>
 
 </div>

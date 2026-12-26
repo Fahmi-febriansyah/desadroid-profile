@@ -15,6 +15,7 @@ class HomeController extends Controller
         $articles = Article::getLatest(3);
         $services = Service::getFeatured(6);
         $testimonials = Testimonial::getLatest(3);
+        $clientLogos = Testimonial::getWithLogo(30);
 
         $form_flash = $_SESSION['contact_flash'] ?? null;
         unset($_SESSION['contact_flash']);
@@ -33,6 +34,7 @@ class HomeController extends Controller
             'articles' => $articles,
             'services' => $services,
             'testimonials' => $testimonials,
+            'clientLogos' => $clientLogos,
             'form_flash' => $form_flash
         ]);
     }
