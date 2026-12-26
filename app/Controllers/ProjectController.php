@@ -20,9 +20,9 @@ class ProjectController extends Controller
         $canonical = $this->request->getScheme() . '://' . $this->request->getHost() . $this->request->getBaseDirUrl() . '/proyek';
 
         $this->render('projects/index', [
-            'pageTitle' => 'Portofolio Proyek & Studi Kasus — Desadroid IT Consultant Bogor',
-            'metaDescription' => 'Lihat portofolio proyek website, aplikasi mobile, sistem enterprise, dan solusi IoT yang dikembangkan oleh Desadroid IT Consultant di Bogor.',
-            'metaKeywords' => 'portofolio proyek desadroid, studi kasus website, jasa pembuatan aplikasi bogor, proyek iot, software house bogor',
+            'pageTitle' => 'Portofolio Proyek Website, Aplikasi & IoT — Desadroid Bogor',
+            'metaDescription' => 'Studi kasus nyata proyek website katalog, sistem tracking logistik GPS, aplikasi event & tiket, dan monitoring IoT yang dikembangkan Desadroid IT Consultant Bogor.',
+            'metaKeywords' => 'portofolio proyek desadroid, studi kasus website bogor, jasa pembuatan aplikasi bogor, sistem tracking logistik, proyek iot bogor, software house bogor',
             'metaImage' => 'src/img/DESADROID.jpg',
             'canonical' => $canonical,
             'projects' => $projects,
@@ -80,9 +80,17 @@ class ProjectController extends Controller
             }
         }
 
+        $projectKeywords = array_filter([
+            $project['title'] ?? '',
+            $project['category'] ?? '',
+            implode(', ', $techList),
+            'portofolio desadroid, it consultant bogor, jasa pembuatan website bogor',
+        ]);
+
         $this->render('projects/detail', [
-            'pageTitle' => $project['title'] . ' — Portofolio Proyek Desadroid',
+            'pageTitle' => $project['title'] . ' — Portofolio Proyek Desadroid Bogor',
             'metaDescription' => $metaDesc,
+            'metaKeywords' => implode(', ', $projectKeywords),
             'metaImage' => $heroImg !== '' ? $heroImg : 'src/img/DESADROID.jpg',
             'heroImg' => $heroImg,
             'canonical' => $canonical,

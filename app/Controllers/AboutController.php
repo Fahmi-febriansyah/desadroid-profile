@@ -10,9 +10,9 @@ class AboutController extends Controller
         $canonical = $this->request->getScheme() . '://' . $this->request->getHost() . $this->request->getBaseDirUrl() . '/tentang';
 
         $this->render('about/index', [
-            'pageTitle' => 'Tentang Kami — Desadroid IT Consultant & Web Studio Bogor',
-            'metaDescription' => 'Ketahui profil Desadroid, konsultan IT dan mitra pembuatan website modern terpercaya di Bogor. Berkomitmen menghadirkan solusi teknologi scalable sejak 2025.',
-            'metaKeywords' => 'tentang desadroid, it consultant bogor, jasa pembuatan web bogor, konsultan it bogor, profil desadroid, agensi web bogor',
+            'pageTitle' => 'Tentang Desadroid — IT Consultant & Software House Bogor',
+            'metaDescription' => 'Kenali Desadroid, studio teknologi dan IT consultant berbasis di Cikeas Udik, Bogor sejak 2025. Mitra pembuatan website, aplikasi, dan sistem digital untuk UMKM hingga perusahaan di Bogor & Indonesia.',
+            'metaKeywords' => 'tentang desadroid, it consultant bogor, software house bogor, jasa pembuatan website bogor, konsultan it cibubur bogor, profil desadroid',
             'metaImage' => 'src/img/DESADROID.jpg',
             'canonical' => $canonical
         ]);

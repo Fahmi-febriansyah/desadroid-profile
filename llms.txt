@@ -1,0 +1,25 @@
+# Desadroid — IT Consultant & Jasa Pembuatan Website Bogor
+
+> Studio teknologi dan konsultan IT di Cikeas Udik, Kabupaten Bogor, Jawa Barat. Membantu UMKM, startup, dan perusahaan di Bogor, Jabodetabek, dan Indonesia membangun website, aplikasi mobile, sistem informasi custom, serta solusi IoT.
+
+## Layanan Utama
+- **Jasa Pembuatan Website Bogor**: Company profile, landing page cepat & SEO-friendly, katalog produk, dan web application custom.
+- **IT Consultant & Arsitektur Sistem**: Konsultasi transformasi digital, perancangan database, RESTful API aman, dan audit keamanan web (OWASP, CSRF, XSS, SQL Injection).
+- **Aplikasi Mobile (Android & iOS)**: Pengembangan aplikasi mobile cross-platform dan integrasi backend.
+- **Desain UI/UX**: Riset alur pengguna, wireframe, prototipe, dan design system.
+- **Solusi IoT**: Integrasi mikrokontroler & sensor dengan dashboard monitoring real-time.
+
+## Halaman Penting
+- [Beranda](https://desadroid.com/): Ringkasan layanan IT Consultant & Jasa Pembuatan Website Bogor.
+- [Layanan](https://desadroid.com/layanan): Detail layanan pengembangan web, aplikasi mobile, UI/UX, konsultasi IT, dan IoT.
+- [Portofolio Proyek](https://desadroid.com/proyek): Studi kasus proyek yang telah dibangun (katalog furniture, sistem logistik & tracking, aplikasi event, IoT).
+- [Tentang Desadroid](https://desadroid.com/tentang): Profil tim, nilai kerja, dan pendekatan konsultatif Desadroid sejak 2025.
+- [Artikel & Wawasan](https://desadroid.com/artikel): Edukasi bisnis digital, web development, dan optimasi teknologi.
+- [Hubungi Kami](https://desadroid.com/kontak): Konsultasi awal gratis via formulir, email, dan WhatsApp.
+- [Kebijakan Privasi](https://desadroid.com/privacy): Ketentuan perlindungan data pengunjung dan mitra.
+
+## Informasi Kontak & Lokasi
+- Alamat: Cikeas Udik, Kabupaten Bogor, Jawa Barat 16966, Indonesia
+- Email: consulting@desadroid.com
+- WhatsApp: +62 851 8325 2240
+- Jam Operasional: Senin–Jumat, 09.00–18.00 WIB

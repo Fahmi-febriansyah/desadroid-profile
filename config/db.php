@@ -5,26 +5,30 @@ define('DB_USER', 'desq9421_fahmi');
 define('DB_PASS', 'desadroid404');
 define('DB_NAME', 'desq9421_inti');
 
-try {
-    // Try primary credentials (production/cPanel)
-    $pdo = new PDO(
-        'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
-        DB_USER,
-        DB_PASS,
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-            PDO::ATTR_TIMEOUT => 2
-        ]
-    );
-} catch (PDOException $e) {
+$httpHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+$isLocalEnv = (DIRECTORY_SEPARATOR === '\\')
+    || (stripos(__DIR__, 'xampp') !== false)
+    || (strpos($httpHost, 'localhost') !== false)
+    || (strpos($httpHost, '127.0.0.1') !== false)
+    || (strpos($httpHost, '.local') !== false);
+
+$pdo = null;
+$dbAttempts = $isLocalEnv
+    ? [
+        ['host' => DB_HOST, 'name' => 'desadroid_portfolio', 'user' => 'root', 'pass' => ''],
+        ['host' => DB_HOST, 'name' => DB_NAME, 'user' => DB_USER, 'pass' => DB_PASS],
+    ]
+    : [
+        ['host' => DB_HOST, 'name' => DB_NAME, 'user' => DB_USER, 'pass' => DB_PASS],
+        ['host' => DB_HOST, 'name' => 'desadroid_portfolio', 'user' => 'root', 'pass' => ''],
+    ];
+
+foreach ($dbAttempts as $cred) {
     try {
-        // Fallback to local development credentials (XAMPP root)
         $pdo = new PDO(
-            'mysql:host=' . DB_HOST . ';dbname=desadroid_portfolio;charset=utf8mb4',
-            'root',
-            '',
+            'mysql:host=' . $cred['host'] . ';dbname=' . $cred['name'] . ';charset=utf8mb4',
+            $cred['user'],
+            $cred['pass'],
             [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
@@ -32,9 +36,9 @@ try {
                 PDO::ATTR_TIMEOUT => 2
             ]
         );
-    } catch (PDOException $ex) {
-        error_log('Database Error: ' . $ex->getMessage());
-        $pdo = null;
+        break;
+    } catch (PDOException $e) {
+        error_log('Database Error (' . $cred['name'] . '): ' . $e->getMessage());
     }
 }
 

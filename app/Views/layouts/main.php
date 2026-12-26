@@ -11,15 +11,15 @@ $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' :
 $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
 
 if (empty($pageTitle)) {
-    $pageTitle = 'Desadroid — IT Consultant & Jasa Pembuatan Website Bogor';
+    $pageTitle = 'Desadroid — IT Consultant Bogor & Jasa Pembuatan Website Profesional';
 }
 
 if (empty($metaDescription)) {
-    $metaDescription = 'Desadroid — IT consultant dan agensi pembuatan website modern terpercaya di Bogor. Merancang website berkelas tinggi, aplikasi mobile, solusi IoT, dan software scalable.';
+    $metaDescription = 'Desadroid — IT Consultant Bogor dan jasa pembuatan website modern, aplikasi mobile Android/iOS, UI/UX, sistem custom, hingga solusi IoT untuk UMKM & perusahaan di Bogor dan Jabodetabek.';
 }
 
 if (empty($metaKeywords)) {
-    $metaKeywords = 'it consultant bogor, jasa pembuatan web bogor, konsultan it bogor, web developer bogor, jasa website bogor, software house bogor, pembuatan aplikasi bogor, solusi iot bogor, desadroid';
+    $metaKeywords = 'it consultant bogor, jasa pembuatan website bogor, jasa pembuatan web bogor, konsultan it bogor, web developer bogor, software house bogor, jasa bikin website bogor, jasa pembuatan aplikasi bogor, solusi iot bogor, it consultant jabodetabek, desadroid';
 }
 
 if (empty($canonical)) {
@@ -65,17 +65,24 @@ $navIs = function (string $slug) use ($relPath): string {
 };
 ?>
 <!DOCTYPE html>
-<html lang="id" prefix="og: https://ogp.me/ns#">
+<html lang="id" data-theme="light" prefix="og: https://ogp.me/ns#">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <script>(function(){try{var t=localStorage.getItem('desadroid_theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
 
     <!-- Primary SEO Meta Tags -->
     <title><?= htmlspecialchars($pageTitle) ?></title>
     <meta name="description" content="<?= htmlspecialchars($metaDescription) ?>">
     <meta name="keywords" content="<?= htmlspecialchars($metaKeywords) ?>">
+    <meta name="author" content="Desadroid IT Consultant">
+    <meta name="publisher" content="Desadroid">
+    <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#080a0f" media="(prefers-color-scheme: dark)">
     <link rel="canonical" href="<?= htmlspecialchars($canonical) ?>">
+    <link rel="alternate" hreflang="id-ID" href="<?= htmlspecialchars($canonical) ?>">
+    <link rel="alternate" hreflang="x-default" href="<?= htmlspecialchars($canonical) ?>">
 
     <!-- Search Bot Directives -->
     <meta name="google-site-verification" content="EXq0tRobUL_0MB3DIpT2t3Zmn3PkQ2GKlzfpuo7HGLw">
@@ -98,6 +105,7 @@ $navIs = function (string $slug) use ($relPath): string {
     <meta property="og:locale" content="id_ID">
     <?php if (!empty($fullMetaImage)): ?>
     <meta property="og:image" content="<?= htmlspecialchars($fullMetaImage) ?>">
+    <meta property="og:image:alt" content="<?= htmlspecialchars($pageTitle) ?>">
     <?php if (strpos($fullMetaImage, 'https') === 0): ?>
     <meta property="og:image:secure_url" content="<?= htmlspecialchars($fullMetaImage) ?>">
     <?php endif; ?>
@@ -107,8 +115,10 @@ $navIs = function (string $slug) use ($relPath): string {
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="<?= htmlspecialchars($pageTitle) ?>">
     <meta name="twitter:description" content="<?= htmlspecialchars($metaDescription) ?>">
+    <meta name="twitter:url" content="<?= htmlspecialchars($canonical) ?>">
     <?php if (!empty($fullMetaImage)): ?>
     <meta name="twitter:image" content="<?= htmlspecialchars($fullMetaImage) ?>">
+    <meta name="twitter:image:alt" content="<?= htmlspecialchars($pageTitle) ?>">
     <?php endif; ?>
 
     <!-- Favicons -->
@@ -121,7 +131,7 @@ $navIs = function (string $slug) use ($relPath): string {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="dns-prefetch" href="//fonts.googleapis.com">
     <link rel="dns-prefetch" href="//embed.tawk.to">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- CSS Stylesheet -->
     <link rel="stylesheet" href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/src/css/style.css?v=' . $cssVersion) ?>">
@@ -143,15 +153,42 @@ $navIs = function (string $slug) use ($relPath): string {
           "alternateName": [
             "Desadroid IT Consultant",
             "Desadroid IT Consultant Bogor",
+            "Desadroid Jasa Pembuatan Website Bogor",
             "Desadroid Web Development Bogor"
           ],
+          "slogan": "Ngobrol dulu, ngoding kemudian — Solusi IT & Web Profesional untuk Bisnis.",
           "url": "https://desadroid.com/",
           "logo": "https://desadroid.com/src/icon/icon.png",
           "image": "https://desadroid.com/src/img/DESADROID.jpg",
-          "description": "Konsultan IT profesional dan penyedia jasa pembuatan website modern, aplikasi mobile, solusi IoT, serta arsitektur sistem digital scalable di Bogor.",
+          "description": "IT Consultant Bogor dan penyedia jasa pembuatan website modern, sistem informasi custom, aplikasi mobile Android/iOS, UI/UX, serta solusi IoT scalable untuk UMKM hingga perusahaan.",
           "telephone": "+6285183252240",
           "email": "consulting@desadroid.com",
           "priceRange": "$$",
+          "knowsAbout": [
+            "IT Consulting",
+            "Jasa Pembuatan Website",
+            "Web Application Development",
+            "Mobile App Development",
+            "UI/UX Design",
+            "E-Commerce Development",
+            "Internet of Things (IoT)",
+            "Technical SEO"
+          ],
+          "areaServed": [
+            {"@type": "City", "name": "Bogor"},
+            {"@type": "AdministrativeArea", "name": "Kabupaten Bogor"},
+            {"@type": "City", "name": "Depok"},
+            {"@type": "City", "name": "Jakarta"},
+            {"@type": "Country", "name": "Indonesia"}
+          ],
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "telephone": "+6285183252240",
+            "contactType": "customer service",
+            "email": "consulting@desadroid.com",
+            "areaServed": "ID",
+            "availableLanguage": ["Indonesian", "English"]
+          },
           "address": {
             "@type": "PostalAddress",
             "streetAddress": "Cikeas Udik",
@@ -240,6 +277,9 @@ $navIs = function (string $slug) use ($relPath): string {
     </script>
 </head>
 <body class="<?= htmlspecialchars($bodyClass ?? '') ?>">
+    <div class="hx-grain" aria-hidden="true"></div>
+    <div class="hx-scroll-progress" id="hxScrollProgress" aria-hidden="true"><span></span></div>
+
     <!-- Navbar Header -->
     <header class="navbar">
         <div class="container">
@@ -252,8 +292,15 @@ $navIs = function (string $slug) use ($relPath): string {
                 <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/artikel') ?>"<?= $navIs('artikel') ?>>Artikel</a>
                 <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/kontak') ?>"<?= $navIs('kontak') ?>>Kontak</a>
             </nav>
-            <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/kontak') ?>" class="btn primary hire-btn">Hubungi Kami</a>
-            <button class="menu-toggle" aria-label="Buka menu"><span></span><span></span><span></span></button>
+            <div class="hx-nav-actions">
+                <button type="button" class="hx-theme-toggle" id="themeToggle" aria-label="Ubah mode terang / gelap" title="Ubah Mode Terang / Gelap">
+                    <svg class="hx-theme-ico hx-ico-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg class="hx-theme-ico hx-ico-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                    <span class="hx-theme-label" id="themeToggleLabel">Dark</span>
+                </button>
+                <a href="<?= htmlspecialchars(($baseDirUrl ?: '') . '/kontak') ?>" class="btn primary hire-btn">Hubungi Kami</a>
+                <button class="menu-toggle" aria-label="Buka menu"><span></span><span></span><span></span></button>
+            </div>
         </div>
     </header>
 
@@ -318,6 +365,12 @@ $navIs = function (string $slug) use ($relPath): string {
             </div>
         </div>
     </footer>
+
+    <!-- Back to Top Pill -->
+    <button type="button" class="hx-back-top" id="hxBackTop" aria-label="Kembali ke atas" title="Kembali ke atas">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+        <span>Atas</span>
+    </button>
 
     <!-- Scripts -->
     <script src="<?= htmlspecialchars(($baseDirUrl ?: '') . '/src/js/main.js?v=' . $jsVersion) ?>"></script>

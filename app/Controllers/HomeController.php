@@ -22,9 +22,9 @@ class HomeController extends Controller
         $canonical = $this->request->getScheme() . '://' . $this->request->getHost() . $this->request->getBaseDirUrl() . '/';
 
         $this->render('home/index', [
-            'pageTitle' => 'Desadroid — Konsultan IT & Transformasi Digital Terpercaya Bogor',
-            'metaDescription' => 'Desadroid menawarkan layanan IT profesional termasuk jasa pembuatan website modern, aplikasi mobile, desain UI/UX, solusi IoT, dan pengembangan sistem scalable di Bogor.',
-            'metaKeywords' => 'it consultant bogor, jasa pembuatan web bogor, konsultan it bogor, web developer bogor, software house bogor, pembuatan website bogor',
+            'pageTitle' => 'Desadroid — IT Consultant Bogor & Jasa Pembuatan Website Profesional',
+            'metaDescription' => 'Cari IT Consultant Bogor & jasa pembuatan website terpercaya? Desadroid melayani bikin website company profile, aplikasi mobile Android/iOS, sistem custom, UI/UX, dan solusi IoT untuk UMKM & perusahaan di Bogor dan Jabodetabek.',
+            'metaKeywords' => 'it consultant bogor, jasa pembuatan website bogor, jasa pembuatan web bogor, konsultan it bogor, web developer bogor, software house bogor, jasa bikin website bogor, jasa pembuatan aplikasi mobile bogor, solusi iot bogor, it consultant jabodetabek, desadroid',
             'metaImage' => 'src/img/DESADROID.jpg',
             'canonical' => $canonical,
             'bodyClass' => 'home-v2',

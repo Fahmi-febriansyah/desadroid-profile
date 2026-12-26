@@ -16,9 +16,9 @@ class ArticleController extends Controller
         $canonical = $this->request->getScheme() . '://' . $this->request->getHost() . $this->request->getBaseDirUrl() . '/artikel';
 
         $this->render('articles/index', [
-            'pageTitle' => 'Blog & Artikel Teknologi — Desadroid IT Consultant Bogor',
-            'metaDescription' => 'Kumpulan artikel, panduan pengembangan web modern, arsitektur software, dan insight teknologi digital dari konsultan IT Desadroid di Bogor.',
-            'metaKeywords' => 'blog teknologi bogor, artikel web developer, tips website bisnis, it consultant bogor, desadroid blog, jasa web bogor',
+            'pageTitle' => 'Blog Teknologi, Web Development & Tips Bisnis Digital — Desadroid',
+            'metaDescription' => 'Wawasan praktis seputar jasa pembuatan website bisnis, optimasi SEO lokal, pengembangan aplikasi, keamanan web, dan digitalisasi UMKM dari konsultan IT Desadroid Bogor.',
+            'metaKeywords' => 'blog teknologi bogor, artikel web developer, tips website bisnis, it consultant bogor, optimasi seo bogor, desadroid blog, jasa pembuatan web bogor',
             'metaImage' => 'src/img/DESADROID.jpg',
             'canonical' => $canonical,
             'articles' => $articles,
@@ -64,9 +64,16 @@ class ArticleController extends Controller
 
         $readingTime = max(1, round(str_word_count(strip_tags($article['content'] ?? '')) / 200));
 
+        $articleKeywords = array_filter([
+            $article['category'] ?? '',
+            $article['title'] ?? '',
+            'it consultant bogor, jasa pembuatan website bogor, blog desadroid',
+        ]);
+
         $this->render('articles/detail', [
             'pageTitle' => $article['title'] . ' — Desadroid',
             'metaDescription' => $article['excerpt'] ?? '',
+            'metaKeywords' => implode(', ', $articleKeywords),
             'metaImage' => $heroImg,
             'heroImg' => $heroImg,
             'canonical' => $canonical,

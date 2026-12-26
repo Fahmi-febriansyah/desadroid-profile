@@ -14,9 +14,9 @@ class ContactController extends Controller
         $canonical = $this->request->getScheme() . '://' . $this->request->getHost() . $this->request->getBaseDirUrl() . '/kontak';
 
         $this->render('contact/index', [
-            'pageTitle' => 'Hubungi Kami & Konsultasi IT Bogor — Desadroid',
-            'metaDescription' => 'Hubungi tim Desadroid di Bogor untuk konsultasi proyek pembuatan website, aplikasi mobile, maupun arsitektur sistem. Respons cepat dan ramah.',
-            'metaKeywords' => 'kontak desadroid, it consultant bogor, jasa pembuatan web bogor, konsultasi it bogor, kantor desadroid bogor, whatsapp desadroid',
+            'pageTitle' => 'Konsultasi IT Gratis & Jasa Web Bogor — Hubungi Desadroid',
+            'metaDescription' => 'Jadwalkan konsultasi IT gratis dengan Desadroid di Cikeas Udik, Bogor. Hubungi kami via WhatsApp atau email untuk jasa pembuatan website, aplikasi mobile, sistem custom, dan proyek IoT.',
+            'metaKeywords' => 'kontak desadroid, konsultasi it gratis bogor, it consultant bogor, jasa pembuatan website bogor, jasa bikin website cibubur bogor, whatsapp desadroid',
             'metaImage' => 'src/img/DESADROID.jpg',
             'canonical' => $canonical,
             'form_flash' => $form_flash

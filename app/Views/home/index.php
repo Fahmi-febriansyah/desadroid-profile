@@ -12,9 +12,9 @@ include __DIR__ . '/../partials/icons.php';
     <div class="hx-blob hx-blob-b" aria-hidden="true"></div>
     <div class="hx-container hx-hero-grid">
         <div class="hx-hero-copy">
-            <span class="hx-eyebrow"><span class="hx-pulse"></span>Terbuka untuk proyek baru &middot; Bogor, Jawa Barat</span>
+            <span class="hx-eyebrow"><span class="hx-pulse"></span>IT Consultant &amp; Jasa Pembuatan Web &middot; Bogor, Jawa Barat</span>
             <h1>Teknologi itu seharusnya terasa <span class="hx-mark">mudah</span>, bukan menakutkan.</h1>
-            <p class="hx-lead">Halo, kami <strong>Desadroid</strong> &mdash; tim kecil dari Bogor yang senang <em>ngobrol dulu</em>. Kami dengarkan ceritamu, pahami bisnismu, lalu bangun website, aplikasi, sistem, hingga perangkat IoT yang benar-benar dipakai sehari-hari.</p>
+            <p class="hx-lead">Halo, kami <strong>Desadroid</strong> &mdash; <strong>IT Consultant</strong> dan partner <strong>jasa pembuatan website di Bogor</strong> yang senang <em>ngobrol dulu</em>. Kami dengarkan ceritamu, pahami bisnismu, lalu bangun website, aplikasi mobile, sistem custom, hingga perangkat IoT yang benar-benar dipakai sehari-hari.</p>
 
             <div class="hx-cta-row">
                 <a href="#contact" class="hx-btn hx-btn-primary">
@@ -32,15 +32,15 @@ include __DIR__ . '/../partials/icons.php';
             </ul>
 
             <dl class="hx-stats">
-                <div><dt>15<sup>+</sup></dt><dd>Proyek terselesaikan</dd></div>
-                <div><dt>100<sup>%</sup></dt><dd>Klien puas</dd></div>
+                <div><dt data-count="15" data-suffix="+">15<sup>+</sup></dt><dd>Proyek terselesaikan</dd></div>
+                <div><dt data-count="100" data-suffix="%">100<sup>%</sup></dt><dd>Klien puas</dd></div>
                 <div><dt>2025</dt><dd>Mulai berkarya</dd></div>
             </dl>
         </div>
 
         <div class="hx-hero-visual">
             <div class="hx-photo-frame">
-                <img src="<?= $e($b . '/src/img/DESADROID.jpg') ?>" alt="Tim Desadroid sedang bekerja bersama di depan laptop" width="1200" height="1600" fetchpriority="high">
+                <img src="<?= $e($b . '/src/img/DESADROID.jpg') ?>" alt="Tim Desadroid IT Consultant dan Jasa Pembuatan Website di Bogor" width="1200" height="1600" fetchpriority="high">
             </div>
             <div class="hx-note" aria-hidden="true">
                 <span class="hx-note-quote">&ldquo;</span>
@@ -73,47 +73,70 @@ include __DIR__ . '/../partials/icons.php';
     </div>
 </section>
 
-<!-- ============ EMPATI / MASALAH ============ -->
+<!-- ============ EMPATI & SIMULASI TRANSFORMASI ============ -->
 <section class="hx-section hx-empathy">
     <div class="hx-container hx-split">
         <div class="hx-sticky-head" data-reveal>
             <span class="hx-kicker">Kami paham rasanya</span>
             <h2>Mulai digitalisasi itu tidak selalu mudah &mdash; dan itu wajar.</h2>
-            <p>Banyak pemilik bisnis yang kami temui punya semangat besar, tapi bingung harus mulai dari mana. Kalau kamu merasakan salah satu hal di bawah ini, kamu berada di tempat yang tepat.</p>
+            <p>Banyak pemilik bisnis yang kami temui punya semangat besar, tapi bingung harus mulai dari mana. Klik salah satu kendala di sebelah untuk melihat perbandingan sebelum dan sesudah dibantu Desadroid.</p>
             <a href="<?= $e($waLink) ?>" target="_blank" rel="noopener" class="hx-link">Ceritakan masalahmu ke kami <?= $i('arrow', 16) ?></a>
         </div>
-        <div class="hx-pain-list">
-            <?php
-            $pains = [
-                ['database', 'tone-2', 'Data tercecer di mana-mana', 'Stok, transaksi, dan data pelanggan dicatat di banyak tempat sehingga sering selisih dan memakan waktu.', 'Kami satukan dalam satu sistem yang rapi dan mudah dibaca.'],
-                ['search',   'tone-1', 'Pelanggan sulit menemukan bisnismu', 'Tanpa website yang cepat dan tertata, calon pelanggan lebih dulu menemukan kompetitor.', 'Kami bangun website yang cepat, jelas, dan siap ditemukan di Google.'],
-                ['chat',     'tone-0', 'Teknologi terasa seperti bahasa asing', 'Istilah teknis yang rumit membuat keputusan terasa berat dan penuh keraguan.', 'Kami jelaskan dengan bahasa sehari-hari, tanpa membuatmu merasa kecil.'],
-            ];
-            foreach ($pains as $p): ?>
-            <article class="hx-pain" data-reveal>
-                <span class="hx-tile <?= $p[1] ?>"><?= $i($p[0], 24) ?></span>
-                <div>
-                    <h3><?= $e($p[2]) ?></h3>
-                    <p><?= $e($p[3]) ?></p>
-                    <p class="hx-pain-fix"><?= $i('check', 16) ?><span><?= $e($p[4]) ?></span></p>
+        <div class="hx-empathy-right">
+            <!-- Panel Interaktif Sebelum vs Sesudah (gaya dashboard modern) -->
+            <div class="hx-compare-box" id="hxCompareBox" data-mode="after" data-case="0" data-reveal>
+                <div class="hx-compare-head">
+                    <span class="hx-compare-badge"><span class="hx-dot-live"></span><span id="hxCompareTag">SIMULASI SISTEM</span></span>
+                    <div class="hx-compare-switch" role="tablist" aria-label="Bandingkan sebelum dan sesudah">
+                        <button type="button" class="hx-sw-btn" data-compare-mode="before" role="tab" aria-selected="false">Sebelum</button>
+                        <button type="button" class="hx-sw-btn is-active" data-compare-mode="after" role="tab" aria-selected="true">Sesudah Desadroid</button>
+                    </div>
                 </div>
-            </article>
-            <?php endforeach; ?>
+                <div class="hx-compare-body">
+                    <div class="hx-compare-visual">
+                        <div class="hx-compare-metric">
+                            <small id="hxMetricLabel">ESTIMASI WAKTU PROSES</small>
+                            <strong id="hxMetricVal">Real-time (&lt; 2 detik)</strong>
+                        </div>
+                        <span class="hx-compare-pill" id="hxCompareState">TERINTEGRASI</span>
+                    </div>
+                    <h4 id="hxCompareTitle">Satu dashboard untuk stok, transaksi, dan pelanggan</h4>
+                    <p id="hxCompareDesc">Semua data tercatat otomatis di satu tempat, minim human-error, dan bisa dipantau kapan saja dari laptop maupun HP.</p>
+                </div>
+            </div>
+
+            <div class="hx-pain-list">
+                <?php
+                $pains = [
+                    ['01', 'Data tercecer di mana-mana', 'Stok, transaksi, dan data pelanggan dicatat di banyak tempat sehingga sering selisih dan memakan waktu.', 'Kami satukan dalam satu sistem yang rapi dan mudah dibaca.'],
+                    ['02', 'Pelanggan sulit menemukan bisnismu', 'Tanpa website yang cepat dan tertata, calon pelanggan lebih dulu menemukan kompetitor.', 'Kami bangun website yang cepat, jelas, dan siap ditemukan di Google.'],
+                    ['03', 'Teknologi terasa seperti bahasa asing', 'Istilah teknis yang rumit membuat keputusan terasa berat dan penuh keraguan.', 'Kami jelaskan dengan bahasa sehari-hari, tanpa membuatmu merasa kecil.'],
+                ];
+                foreach ($pains as $pi => $p): ?>
+                <article class="hx-pain<?= $pi === 0 ? ' is-selected' : '' ?>" data-pain-index="<?= $pi ?>" tabindex="0" data-reveal>
+                    <span class="hx-pain-num"><?= $e($p[0]) ?></span>
+                    <div>
+                        <h3><?= $e($p[1]) ?></h3>
+                        <p><?= $e($p[2]) ?></p>
+                        <p class="hx-pain-fix"><?= $i('check', 16) ?><span><?= $e($p[3]) ?></span></p>
+                    </div>
+                </article>
+                <?php endforeach; ?>
+            </div>
         </div>
     </div>
 </section>
 
-<!-- ============ LAYANAN ============ -->
+<!-- ============ LAYANAN (Interactive Studio Stage) ============ -->
 <section id="services" class="hx-section hx-services">
     <div class="hx-container">
         <div class="hx-head hx-head-center" data-reveal>
             <span class="hx-kicker">Apa yang bisa kami bantu</span>
             <h2>Layanan yang dirancang untuk kebutuhan bisnismu</h2>
-            <p>Dari website sederhana sampai sistem IoT yang terhubung &mdash; kami temani langkahnya satu per satu.</p>
+            <p>Sebagai IT Consultant dan penyedia jasa pembuatan website di Bogor, kami membangun website bisnis, aplikasi mobile, hingga sistem IoT terhubung &mdash; pilih layanan di bawah untuk detailnya.</p>
         </div>
 
         <?php
-        $svcIcons = ['monitor', 'phone-ui', 'pen', 'server', 'cart', 'compass'];
         $featurePills = [
             ['Responsif & cepat dibuka', 'SEO & analitik terpasang', 'Panel admin yang mudah dipakai'],
             ['Android & iOS', 'Performa mulus', 'Notifikasi & integrasi API'],
@@ -129,7 +152,6 @@ include __DIR__ . '/../partials/icons.php';
             ['name' => 'Desain UI/UX', 'description' => 'Antarmuka yang intuitif dan enak dipandang, dibangun dari riset kebiasaan pengguna.'],
         ];
         $serviceList = !empty($services) ? array_values($services) : $fallbackServices;
-        // Pastikan layanan IoT selalu tampil (meski belum ada di database)
         $hasIot = false;
         foreach ($serviceList as $sv) {
             if (stripos($sv['name'] ?? '', 'iot') !== false) { $hasIot = true; break; }
@@ -141,62 +163,135 @@ include __DIR__ . '/../partials/icons.php';
                 '_iot' => true,
             ];
         }
-        $gridClass = count($serviceList) === 4 ? ' hx-service-grid-4' : '';
+
+        $detectPhotoMeta = static function (string $name, int $idx): array {
+            $l = strtolower($name);
+            if (strpos($l, 'iot') !== false || strpos($l, 'sensor') !== false || strpos($l, 'perangkat') !== false) {
+                return ['iot.jpg', 'HARDWARE · TELEMETRY', 'Integrasi sensor, mikrokontroler, & monitoring real-time'];
+            }
+            if (strpos($l, 'mobile') !== false || strpos($l, 'android') !== false || strpos($l, 'ios') !== false || strpos($l, 'aplikasi') !== false) {
+                return ['mobile.jpg', 'MOBILE · IOS & ANDROID', 'Antarmuka aplikasi ringan dan nyaman dipakai setiap hari'];
+            }
+            if (strpos($l, 'ui') !== false || strpos($l, 'ux') !== false || strpos($l, 'desain') !== false || strpos($l, 'design') !== false) {
+                return ['uiux.jpg', 'STUDIO · RESEARCH & UI/UX', 'Riset alur pengguna sebelum masuk tahap pengembangan'];
+            }
+            if (strpos($l, 'commerce') !== false || strpos($l, 'toko') !== false || strpos($l, 'jualan') !== false) {
+                return ['ecommerce.jpg', 'COMMERCE · KATALOG & ORDER', 'Pengalaman belanja cepat dari produk hingga pembayaran'];
+            }
+            if (strpos($l, 'backend') !== false || strpos($l, 'api') !== false || strpos($l, 'sistem') !== false || strpos($l, 'konsultasi') !== false) {
+                return ['system.jpg', 'ARCHITECTURE · CLOUD & API', 'Infrastruktur database rapi, aman, dan mudah dikembangkan'];
+            }
+            return ['web.jpg', 'WEB · FAST & SCALABLE', 'Website modern dengan kode bersih dan fondasi SEO kuat'];
+        };
         ?>
-        <div class="hx-service-grid<?= $gridClass ?>">
-            <?php
-            foreach ($serviceList as $idx => $service):
-                $isIot = !empty($service['_iot']) || stripos($service['name'] ?? '', 'iot') !== false;
-                $tone = $isIot ? 'tone-5' : 'tone-' . ($idx % 5);
-                $feats = $isIot ? $iotFeatures : $featurePills[$idx % count($featurePills)];
-                $svcIcon = $isIot ? 'cpu' : $svcIcons[$idx % count($svcIcons)];
-            ?>
-            <article class="hx-service<?= $isIot ? ' hx-service-iot hx-service-wide' : '' ?>" data-reveal>
-                <span class="hx-tile <?= $tone ?>"><?= $i($svcIcon, 26) ?></span>
-                <?php if ($isIot): ?><span class="hx-new">Baru</span><?php endif; ?>
-                <h3><?= $e($service['name']) ?></h3>
-                <p><?= $e($service['description']) ?></p>
-                <ul>
-                    <?php foreach ($feats as $f): ?>
-                    <li><?= $i('check', 15) ?><span><?= $e($f) ?></span></li>
-                    <?php endforeach; ?>
-                </ul>
-                <a href="<?= $e($b . '/kontak') ?>" class="hx-link hx-link-sm">Diskusikan layanan ini <?= $i('arrow', 14) ?></a>
-            </article>
-            <?php endforeach; ?>
+
+        <div class="hx-svc-showcase" id="hxServiceShowcase" data-reveal>
+            <!-- Navigasi Tab Layanan (Minimal tanpa ikon berlebih) -->
+            <div class="hx-svc-tabs" role="tablist" aria-label="Pilih layanan Desadroid">
+                <?php foreach ($serviceList as $idx => $service):
+                    $isIot = !empty($service['_iot']) || stripos($service['name'] ?? '', 'iot') !== false;
+                    $numStr = str_pad((string)($idx + 1), 2, '0', STR_PAD_LEFT);
+                ?>
+                <button type="button"
+                        class="hx-svc-tab<?= $idx === 0 ? ' is-active' : '' ?>"
+                        role="tab"
+                        aria-selected="<?= $idx === 0 ? 'true' : 'false' ?>"
+                        data-svc-index="<?= $idx ?>">
+                    <span class="hx-svc-num"><?= $numStr ?></span>
+                    <span class="hx-svc-tab-txt">
+                        <strong><?= $e($service['name']) ?></strong>
+                        <?php if ($isIot): ?><span class="hx-svc-pill-new">Baru</span><?php endif; ?>
+                    </span>
+                    <span class="hx-svc-tab-arrow" aria-hidden="true">&rarr;</span>
+                </button>
+                <?php endforeach; ?>
+            </div>
+
+            <!-- Panggung Preview Foto Editorial -->
+            <div class="hx-svc-stage">
+                <?php foreach ($serviceList as $idx => $service):
+                    $isIot  = !empty($service['_iot']) || stripos($service['name'] ?? '', 'iot') !== false;
+                    $feats  = $isIot ? $iotFeatures : $featurePills[$idx % count($featurePills)];
+                    $photo  = $detectPhotoMeta((string)($service['name'] ?? ''), $idx);
+                    $numStr = str_pad((string)($idx + 1), 2, '0', STR_PAD_LEFT);
+                ?>
+                <article class="hx-svc-panel<?= $idx === 0 ? ' is-active' : '' ?>" data-svc-panel="<?= $idx ?>" role="tabpanel">
+                    <div class="hx-svc-info">
+                        <div class="hx-svc-panel-top">
+                            <span class="hx-svc-tag"><?= $numStr ?> &middot; <?= $e($photo[1]) ?></span>
+                            <?php if ($isIot): ?><span class="hx-new hx-new-inline">Baru</span><?php endif; ?>
+                        </div>
+                        <h3><?= $e($service['name']) ?></h3>
+                        <p class="hx-svc-desc"><?= $e($service['description']) ?></p>
+
+                        <ul class="hx-svc-feats">
+                            <?php foreach ($feats as $f): ?>
+                            <li><?= $i('check', 16) ?><span><?= $e($f) ?></span></li>
+                            <?php endforeach; ?>
+                        </ul>
+
+                        <div class="hx-svc-actions">
+                            <a href="<?= $e($b . '/kontak') ?>" class="hx-btn hx-btn-primary hx-btn-sm">
+                                <span>Diskusikan layanan ini</span><?= $i('arrow', 16) ?>
+                            </a>
+                            <a href="<?= $e($b . '/proyek') ?>" class="hx-link hx-link-sm">Lihat portofolio <?= $i('arrow', 14) ?></a>
+                        </div>
+                    </div>
+
+                    <div class="hx-svc-photo-frame">
+                        <img src="<?= $e($b . '/src/img/showcase/' . $photo[0]) ?>" alt="<?= $e($service['name']) ?>" loading="lazy">
+                        <div class="hx-svc-photo-cap">
+                            <span class="hx-cap-dot" aria-hidden="true"></span>
+                            <span><?= $e($photo[2]) ?></span>
+                        </div>
+                    </div>
+                </article>
+                <?php endforeach; ?>
+            </div>
         </div>
     </div>
 </section>
 
-<!-- ============ MENGAPA DESADROID ============ -->
-<section class="hx-section hx-why">
+<!-- ============ MENGAPA DESADROID (Editorial Animated Partnership) ============ -->
+<section class="hx-section hx-why" id="why-desadroid">
+    <div class="hx-why-grid-bg" aria-hidden="true"></div>
     <div class="hx-container">
-        <div class="hx-head hx-head-center hx-head-light" data-reveal>
-            <span class="hx-kicker hx-kicker-light">Cara kami bekerja</span>
-            <h2>Bukan sekadar vendor. Kami ingin jadi rekan yang bisa kamu andalkan.</h2>
-            <p>Empat prinsip yang kami pegang di setiap proyek, besar maupun kecil.</p>
+        <div class="hx-why-banner" data-reveal>
+            <div class="hx-why-banner-copy">
+                <span class="hx-kicker">Cara kami bekerja</span>
+                <h2>Bukan sekadar vendor. Kami ingin jadi rekan yang bisa kamu andalkan.</h2>
+                <p>Kami bekerja seperti tim internal bisnismu sendiri: berdiskusi terbuka, merancang dengan rapi, menjaga keamanan kode, dan tetap mendampingi jauh setelah website atau sistem diluncurkan.</p>
+                <a href="<?= $e($b . '/tentang') ?>" class="hx-btn hx-btn-primary hx-btn-sm"><span>Kenali Desadroid lebih dekat</span><?= $i('arrow', 16) ?></a>
+            </div>
+            <div class="hx-why-banner-media">
+                <img src="<?= $e($b . '/src/img/showcase/partner.jpg') ?>" alt="Tim Desadroid berdiskusi mengerjakan proyek digital" loading="lazy">
+                <span class="hx-why-media-pill">BOGOR STUDIO &middot; PARTNER DIGITAL</span>
+            </div>
         </div>
 
-        <div class="hx-why-grid">
-            <?php
-            $why = [
-                ['users',  'Mendengar dulu',        'Kami mulai dari memahami bisnis dan tujuanmu, bukan langsung menawarkan teknologi.'],
-                ['eye',    'Transparan di setiap langkah', 'Progres bisa kamu pantau. Tidak ada kejutan biaya atau jadwal yang tiba-tiba bergeser.'],
-                ['shield', 'Aman sejak awal',       'Perlindungan dari CSRF, XSS, dan SQL Injection kami terapkan sejak baris kode pertama.'],
-                ['life',   'Ada setelah rilis',     'Garansi bug, pemeliharaan, dan konsultasi berkala. Kami tetap menemani setelah sistem live.'],
-            ];
-            foreach ($why as $n => $w): ?>
-            <article class="hx-why-card" data-reveal>
-                <span class="hx-why-num">0<?= $n + 1 ?></span>
-                <span class="hx-why-ico"><?= $i($w[0], 24) ?></span>
-                <h3><?= $e($w[1]) ?></h3>
-                <p><?= $e($w[2]) ?></p>
-            </article>
-            <?php endforeach; ?>
-        </div>
-
-        <div class="hx-center" data-reveal>
-            <a href="<?= $e($b . '/tentang') ?>" class="hx-btn hx-btn-light"><span>Kenali Desadroid lebih dekat</span><?= $i('arrow', 18) ?></a>
+        <div class="hx-why-stage">
+            <div class="hx-why-beam" aria-hidden="true"><span></span></div>
+            <div class="hx-why-grid" id="hxWhyGrid">
+                <?php
+                $why = [
+                    ['PHASE 01', 'Mendengar dulu',               'Kami mulai dari memahami bisnis dan tujuanmu, bukan langsung menawarkan teknologi.'],
+                    ['PHASE 02', 'Transparan di setiap langkah', 'Progres bisa kamu pantau. Tidak ada kejutan biaya atau jadwal yang tiba-tiba bergeser.'],
+                    ['PHASE 03', 'Aman sejak awal',              'Perlindungan dari CSRF, XSS, dan SQL Injection kami terapkan sejak baris kode pertama.'],
+                    ['PHASE 04', 'Ada setelah rilis',            'Garansi bug, pemeliharaan, dan konsultasi berkala. Kami tetap menemani setelah sistem live.'],
+                ];
+                foreach ($why as $n => $w): ?>
+                <article class="hx-why-card<?= $n === 0 ? ' is-spot' : '' ?>" data-why-idx="<?= $n ?>" data-reveal>
+                    <div class="hx-why-spot-glow" aria-hidden="true"></div>
+                    <div class="hx-why-top">
+                        <span class="hx-why-code"><?= $e($w[0]) ?></span>
+                        <span class="hx-why-num">0<?= $n + 1 ?></span>
+                    </div>
+                    <h3><?= $e($w[1]) ?></h3>
+                    <p><?= $e($w[2]) ?></p>
+                    <span class="hx-why-progress" aria-hidden="true"><i></i></span>
+                </article>
+                <?php endforeach; ?>
+            </div>
         </div>
     </div>
 </section>
@@ -269,19 +364,22 @@ include __DIR__ . '/../partials/icons.php';
 
         <?php
         $clients = [
-            ['home',   'tone-1', 'Intime Furniture', 'UMKM Furniture',      'Website katalog dan etalase produk yang membantu bisnis tampil profesional di dunia digital.'],
-            ['truck',  'tone-0', 'PT. Warna Logistic', 'Logistik & Pengiriman', 'Website perusahaan, panel admin, dan pelacakan pengiriman yang dapat dipantau.'],
-            ['ticket', 'tone-2', 'Event Organizer', 'Konser & Tiket',        'Aplikasi tiket untuk pengunjung dan panel admin untuk mengelola acara dengan rapi.'],
-            ['cpu',    'tone-5', 'Proyek IoT', 'Perangkat & Monitoring',     'Solusi perangkat terhubung untuk memantau dan mengendalikan kondisi secara real-time.'],
+            ['01', 'home',   'tone-1', 'Intime Furniture',   'UMKM Furniture',        'Website katalog dan etalase produk yang membantu bisnis tampil profesional di dunia digital.'],
+            ['02', 'truck',  'tone-0', 'PT. Warna Logistic', 'Logistik & Pengiriman', 'Website perusahaan, panel admin, dan pelacakan pengiriman yang dapat dipantau.'],
+            ['03', 'ticket', 'tone-2', 'Event Organizer',    'Konser & Tiket',        'Aplikasi tiket untuk pengunjung dan panel admin untuk mengelola acara dengan rapi.'],
+            ['04', 'cpu',    'tone-5', 'Proyek IoT',         'Perangkat & Monitoring', 'Solusi perangkat terhubung untuk memantau dan mengendalikan kondisi secara real-time.'],
         ];
         ?>
         <div class="hx-client-grid">
             <?php foreach ($clients as $c): ?>
             <article class="hx-client" data-reveal>
-                <span class="hx-tile <?= $c[1] ?>"><?= $i($c[0], 26) ?></span>
-                <h3><?= $e($c[2]) ?></h3>
-                <span class="hx-client-sector"><?= $e($c[3]) ?></span>
-                <p><?= $e($c[4]) ?></p>
+                <div class="hx-client-top">
+                    <span class="hx-tile <?= $c[2] ?>"><?= $i($c[1], 24) ?></span>
+                    <span class="hx-client-idx"><?= $e($c[0]) ?></span>
+                </div>
+                <h3><?= $e($c[3]) ?></h3>
+                <span class="hx-client-sector"><?= $e($c[4]) ?></span>
+                <p><?= $e($c[5]) ?></p>
             </article>
             <?php endforeach; ?>
         </div>
@@ -408,6 +506,21 @@ include __DIR__ . '/../partials/icons.php';
                 <p><?= $e($f[1]) ?></p>
             </details>
             <?php endforeach; ?>
+            <?php
+            $faqSchemaEntities = array_map(static fn(array $row): array => [
+                '@type' => 'Question',
+                'name' => $row[0],
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => $row[1],
+                ],
+            ], $faqs);
+            ?>
+            <script type="application/ld+json"><?= json_encode([
+                '@context' => 'https://schema.org',
+                '@type' => 'FAQPage',
+                'mainEntity' => $faqSchemaEntities,
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
         </div>
     </div>
 </section>

@@ -8,64 +8,64 @@
   <!-- Core Pages -->
   <url>
     <loc>https://desadroid.com/</loc>
-    <lastmod>2026-09-13T23:00:00+07:00</lastmod>
+    <lastmod>2026-12-26T08:00:00+07:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.00</priority>
     <image:image>
       <image:loc>https://desadroid.com/src/img/DESADROID.jpg</image:loc>
-      <image:title>Desadroid IT Consultant &amp; Web Development Bogor</image:title>
+      <image:title>Desadroid - IT Consultant Bogor &amp; Jasa Pembuatan Website Profesional</image:title>
     </image:image>
   </url>
 
   <url>
     <loc>https://desadroid.com/tentang</loc>
-    <lastmod>2026-09-13T23:00:00+07:00</lastmod>
+    <lastmod>2026-12-26T08:00:00+07:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <image:image>
       <image:loc>https://desadroid.com/src/img/DESADROID.jpg</image:loc>
-      <image:title>Tim Desadroid - IT Consultant Bogor</image:title>
+      <image:title>Tentang Tim Desadroid - IT Consultant &amp; Software House Bogor</image:title>
     </image:image>
   </url>
 
   <url>
     <loc>https://desadroid.com/layanan</loc>
-    <lastmod>2026-09-13T23:00:00+07:00</lastmod>
+    <lastmod>2026-12-26T08:00:00+07:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.90</priority>
   </url>
 
   <url>
     <loc>https://desadroid.com/proyek</loc>
-    <lastmod>2026-09-13T23:00:00+07:00</lastmod>
+    <lastmod>2026-12-26T08:00:00+07:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
 
   <url>
     <loc>https://desadroid.com/artikel</loc>
-    <lastmod>2026-09-13T23:00:00+07:00</lastmod>
+    <lastmod>2026-12-26T08:00:00+07:00</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
 
   <url>
     <loc>https://desadroid.com/artikel/mengapa-website-penting-untuk-bisnis-di-era-digital</loc>
-    <lastmod>2026-09-13T23:00:00+07:00</lastmod>
+    <lastmod>2026-12-26T08:00:00+07:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
 
   <url>
     <loc>https://desadroid.com/kontak</loc>
-    <lastmod>2026-09-13T23:00:00+07:00</lastmod>
+    <lastmod>2026-12-26T08:00:00+07:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
 
   <url>
     <loc>https://desadroid.com/privacy</loc>
-    <lastmod>2026-09-13T23:00:00+07:00</lastmod>
+    <lastmod>2026-12-26T08:00:00+07:00</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.30</priority>
   </url>
