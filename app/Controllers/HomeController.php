@@ -6,6 +6,7 @@ use App\Models\Project;
 use App\Models\Article;
 use App\Models\Service;
 use App\Models\Testimonial;
+use App\Models\ClientLogo;
 
 class HomeController extends Controller
 {
@@ -15,7 +16,7 @@ class HomeController extends Controller
         $articles = Article::getLatest(3);
         $services = Service::getFeatured(6);
         $testimonials = Testimonial::getLatest(3);
-        $clientLogos = Testimonial::getWithLogo(30);
+        $clientLogos = ClientLogo::getActive();
 
         $form_flash = $_SESSION['contact_flash'] ?? null;
         unset($_SESSION['contact_flash']);

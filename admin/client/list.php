@@ -1,192 +1,203 @@
 <?php
-$page_title = 'Klien & Testimonial';
+$page_title = 'Kelola Logo Klien';
 require_once '../../config/db.php';
+require_once '../../config/upload.php';
 require_once '../includes/header.php';
+require_once '../../app/Core/Model.php';
+require_once '../../app/Models/ClientLogo.php';
+
+use App\Models\ClientLogo;
 
 $success = '';
+if (isset($_GET['saved'])) {
+    $success = 'Logo klien berhasil ditambahkan!';
+} elseif (isset($_GET['updated'])) {
+    $success = 'Logo klien berhasil diperbarui!';
+}
 $error = '';
+$clients = [];
 
-// Handle delete via POST + CSRF
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id']) && is_numeric($_POST['delete_id'])) {
+if ($pdo) {
+    ClientLogo::ensureSchema($pdo);
+} else {
+    $error = 'Koneksi database belum tersedia.';
+}
+
+// Handle POST actions (toggle / delete) + CSRF
+if ($pdo && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!adminVerifyCsrf()) {
         $error = 'Token keamanan tidak valid. Silakan muat ulang halaman.';
-    } else {
+    } elseif (isset($_POST['toggle_id']) && is_numeric($_POST['toggle_id'])) {
+        $toggleId = intval($_POST['toggle_id']);
         try {
-            $stmt = $pdo->prepare('DELETE FROM testimonials WHERE id = ?');
-            $stmt->execute([intval($_POST['delete_id'])]);
-            $success = 'Testimonial berhasil dihapus!';
-        } catch(Exception $e) {
+            $stmt = $pdo->prepare('UPDATE client_logos SET is_active = IF(is_active = 1, 0, 1) WHERE id = ?');
+            $stmt->execute([$toggleId]);
+            $success = 'Status tampil logo klien berhasil diubah.';
+        } catch (Exception $e) {
+            $error = 'Error: ' . $e->getMessage();
+        }
+    } elseif (isset($_POST['delete_id']) && is_numeric($_POST['delete_id'])) {
+        $delId = intval($_POST['delete_id']);
+        try {
+            $imgStmt = $pdo->prepare('SELECT logo_url FROM client_logos WHERE id = ? LIMIT 1');
+            $imgStmt->execute([$delId]);
+            $row = $imgStmt->fetch();
+
+            $stmt = $pdo->prepare('DELETE FROM client_logos WHERE id = ?');
+            $stmt->execute([$delId]);
+
+            if ($row && !empty($row['logo_url']) && strpos((string)$row['logo_url'], 'uploads/clients/') !== false) {
+                deleteImage(basename((string)$row['logo_url']), 'uploads/clients');
+            }
+            $success = 'Logo klien berhasil dihapus.';
+        } catch (Exception $e) {
             $error = 'Error: ' . $e->getMessage();
         }
     }
 }
 
-// Get all testimonials
-try {
-    $search = $_GET['search'] ?? '';
-    $query = 'SELECT * FROM testimonials WHERE 1=1';
-    $params = [];
-    
-    if ($search) {
-        $query .= ' AND (client_name LIKE ? OR message LIKE ?)';
-        $params[] = '%' . $search . '%';
-        $params[] = '%' . $search . '%';
+$search = trim((string)($_GET['search'] ?? ''));
+$statusFilter = trim((string)($_GET['status'] ?? ''));
+
+if ($pdo) {
+    try {
+        $query = 'SELECT * FROM client_logos WHERE 1=1';
+        $params = [];
+
+        if ($search !== '') {
+            $query .= ' AND (name LIKE ? OR sector LIKE ?)';
+            $like = '%' . $search . '%';
+            $params[] = $like;
+            $params[] = $like;
+        }
+
+        if ($statusFilter === 'active') {
+            $query .= ' AND is_active = 1';
+        } elseif ($statusFilter === 'hidden') {
+            $query .= ' AND is_active = 0';
+        }
+
+        $query .= ' ORDER BY sort_order ASC, id ASC';
+        $stmt = $pdo->prepare($query);
+        $stmt->execute($params);
+        $clients = $stmt->fetchAll();
+    } catch (Exception $e) {
+        $error = 'Error: ' . $e->getMessage();
     }
-    
-    $query .= ' ORDER BY created_at DESC';
-    
-    $stmt = $pdo->prepare($query);
-    $stmt->execute($params);
-    $testimonials = $stmt->fetchAll();
-    
-} catch(Exception $e) {
-    $error = 'Error: ' . $e->getMessage();
+}
+
+$activeCount = 0;
+foreach ($clients as $cl) {
+    if ((int)($cl['is_active'] ?? 0) === 1) {
+        $activeCount++;
+    }
 }
 ?>
 
 <?php if ($success): ?>
-    <div class="alert alert-success"><?= $success ?></div>
+    <div class="alert alert-success"><?= htmlspecialchars($success) ?></div>
 <?php endif; ?>
 
 <?php if ($error): ?>
-    <div class="alert alert-error"><?= $error ?></div>
+    <div class="alert alert-error"><?= htmlspecialchars($error) ?></div>
 <?php endif; ?>
 
 <div class="page-header">
-    <h2>Klien & Testimonial</h2>
-    <a href="./create.php" class="btn btn-primary">+ Tambah Klien</a>
+    <div>
+        <h2>Logo Klien &amp; Mitra</h2>
+        <p style="color:var(--adm-muted);font-size:.88rem;margin-top:.2rem;">Kelola logo perusahaan yang tampil berjalan di marquee klien halaman beranda (tambah, ubah, atur urutan, sembunyikan, atau hapus).</p>
+    </div>
+    <a href="./create.php" class="btn btn-primary">+ Tambah Logo Klien</a>
 </div>
 
-<div style="background: white; padding: 1.5rem; border-radius: 6px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08); margin-bottom: 1.5rem;">
-    <form method="GET" style="display: flex; gap: 1rem; flex-wrap: wrap;">
-        <input type="text" name="search" placeholder="Cari klien atau isi testimoni..." value="<?= htmlspecialchars($search) ?>" style="flex: 1; min-width: 200px; padding: 0.6rem; border: 1px solid #ddd; border-radius: 4px;">
-        <button type="submit" class="btn btn-primary">Cari</button>
-        <?php if ($search !== ''): ?><a href="./list.php" class="btn btn-secondary">Reset</a><?php endif; ?>
+<div class="adm-panel" style="padding:1.25rem;margin-bottom:1.5rem;">
+    <form method="GET" style="display:flex;gap:.85rem;flex-wrap:wrap;align-items:center;">
+        <input type="text" name="search" placeholder="Cari nama perusahaan atau sektor..." value="<?= htmlspecialchars($search) ?>" style="flex:1;min-width:220px;">
+        <select name="status">
+            <option value="">Semua Status</option>
+            <option value="active" <?= $statusFilter === 'active' ? 'selected' : '' ?>>Tampil di Beranda</option>
+            <option value="hidden" <?= $statusFilter === 'hidden' ? 'selected' : '' ?>>Disembunyikan</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <?php if ($search !== '' || $statusFilter !== ''): ?>
+            <a href="./list.php" class="btn btn-secondary">Reset</a>
+        <?php endif; ?>
+        <span style="margin-left:auto;font-size:.82rem;color:var(--adm-muted);font-weight:600;">
+            Total: <?= count($clients) ?> &middot; Aktif: <?= $activeCount ?>
+        </span>
     </form>
 </div>
 
-<div style="background: white; border-radius: 6px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08); overflow: hidden;">
-    <?php if (empty($testimonials)): ?>
-        <div style="padding: 2rem; text-align: center; color: #999;">
-            <p>Tidak ada klien. <a href="./create.php">Tambah klien sekarang</a></p>
+<div class="adm-panel" style="overflow:hidden;">
+    <?php if (empty($clients)): ?>
+        <div style="padding:2.5rem 1.5rem;text-align:center;color:var(--adm-muted);">
+            <p style="margin-bottom:1rem;">Belum ada logo klien yang tersimpan.</p>
+            <a href="./create.php" class="btn btn-primary">+ Tambah Logo Pertama</a>
         </div>
     <?php else: ?>
-        <div style="overflow-x: auto;">
-        <table>
-            <thead>
-                <tr>
-                    <th>Nama Klien</th>
-                    <th>Perusahaan</th>
-                    <th>Pesan</th>
-                    <th>Rating</th>
-                    <th>Tanggal</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($testimonials as $testimonial): ?>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
                     <tr>
-                        <td><strong><?= htmlspecialchars($testimonial['client_name']) ?></strong></td>
-                        <td><?= htmlspecialchars($testimonial['company'] ?? '-') ?></td>
-                        <td><?= htmlspecialchars(substr($testimonial['message'] ?? '', 0, 50)) ?></td>
+                        <th style="width:130px;">Logo</th>
+                        <th>Nama Perusahaan</th>
+                        <th>Sektor</th>
+                        <th style="width:85px;">Urutan</th>
+                        <th style="width:120px;">Status</th>
+                        <th style="width:230px;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($clients as $c):
+                        $logoSrc = ClientLogo::resolvePreviewUrl((string)$c['logo_url'], $siteRootUrl);
+                        $isActive = (int)($c['is_active'] ?? 1) === 1;
+                    ?>
+                    <tr>
                         <td>
-                            <span style="color: #f39c12;">
-                                <?php for ($i = 0; $i < ($testimonial['rating'] ?? 0); $i++): ?>
-                                    ★
-                                <?php endfor; ?>
-                            </span>
+                            <div style="width:108px;height:52px;padding:6px 10px;border-radius:10px;background:#fff;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;">
+                                <img src="<?= htmlspecialchars($logoSrc) ?>" alt="<?= htmlspecialchars($c['name']) ?>" style="max-width:100%;max-height:100%;object-fit:contain;display:block;">
+                            </div>
                         </td>
-                        <td><?= date('d M Y', strtotime($testimonial['created_at'])) ?></td>
                         <td>
-                            <div class="action-btns">
-                                <a href="./edit.php?id=<?= $testimonial['id'] ?>" class="btn btn-primary btn-sm">Edit</a>
-                                <form method="POST" style="display:inline;" onsubmit="return confirm('Yakin hapus klien ini?');">
+                            <strong><?= htmlspecialchars($c['name']) ?></strong>
+                            <?php if (!empty($c['website_url'])): ?>
+                                <div style="font-size:.78rem;color:var(--adm-muted);margin-top:2px;">
+                                    <a href="<?= htmlspecialchars($c['website_url']) ?>" target="_blank" rel="noopener noreferrer" style="color:var(--adm-blue);text-decoration:none;"><?= htmlspecialchars($c['website_url']) ?></a>
+                                </div>
+                            <?php endif; ?>
+                        </td>
+                        <td><?= htmlspecialchars($c['sector'] !== '' ? $c['sector'] : '-') ?></td>
+                        <td><span style="font-weight:700;color:var(--adm-muted);">#<?= (int)$c['sort_order'] ?></span></td>
+                        <td>
+                            <?php if ($isActive): ?>
+                                <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:.76rem;font-weight:700;background:#dcfce7;color:#15803d;">Tampil</span>
+                            <?php else: ?>
+                                <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:.76rem;font-weight:700;background:#f1f5f9;color:#64748b;">Disembunyikan</span>
+                            <?php endif; ?>
+                        </td>
+                        <td>
+                            <div class="action-btns" style="display:flex;gap:.4rem;flex-wrap:wrap;">
+                                <form method="POST" style="display:inline;">
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
-                                    <input type="hidden" name="delete_id" value="<?= (int)$testimonial['id'] ?>">
+                                    <input type="hidden" name="toggle_id" value="<?= (int)$c['id'] ?>">
+                                    <button type="submit" class="btn btn-secondary btn-sm" title="<?= $isActive ? 'Sembunyikan dari beranda' : 'Tampilkan di beranda' ?>">
+                                        <?= $isActive ? 'Sembunyikan' : 'Tampilkan' ?>
+                                    </button>
+                                </form>
+                                <a href="./edit.php?id=<?= (int)$c['id'] ?>" class="btn btn-primary btn-sm">Edit</a>
+                                <form method="POST" style="display:inline;" onsubmit="return confirm('Yakin hapus logo <?= htmlspecialchars(addslashes($c['name'])) ?>?');">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+                                    <input type="hidden" name="delete_id" value="<?= (int)$c['id'] ?>">
                                     <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
                                 </form>
                             </div>
                         </td>
                     </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
         </div>
     <?php endif; ?>
 </div>
-
-<style>
-@media (max-width: 768px) {
-    div[style*="display: flex; gap: 1rem; flex-wrap"] {
-        flex-direction: column !important;
-    }
-    
-    input[type="text"],
-    select,
-    .btn {
-        min-height: 44px !important;
-        font-size: 1rem !important;
-        width: 100% !important;
-    }
-    
-    table {
-        font-size: 0.85rem !important;
-    }
-    
-    table th,
-    table td {
-        padding: 0.5rem !important;
-    }
-    
-    .btn-sm {
-        padding: 0.35rem 0.75rem !important;
-        font-size: 0.8rem !important;
-        min-height: auto !important;
-    }
-    
-    .action-btns {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 0.25rem !important;
-    }
-}
-
-@media (max-width: 480px) {
-    .page-header {
-        flex-direction: column !important;
-        gap: 1rem !important;
-    }
-    
-    .page-header h2 {
-        font-size: 1.5rem !important;
-        margin: 0 !important;
-    }
-    
-    .page-header .btn {
-        width: 100% !important;
-    }
-    
-    table {
-        font-size: 0.75rem !important;
-    }
-    
-    table th,
-    table td {
-        padding: 0.35rem !important;
-        white-space: nowrap !important;
-    }
-    
-    .btn-sm {
-        padding: 0.3rem 0.5rem !important;
-        font-size: 0.7rem !important;
-    }
-    
-    .action-btns {
-        display: flex !important;
-        gap: 0.25rem !important;
-        flex-direction: row !important;
-    }
-}
-</style>
 
 <?php require_once '../includes/footer.php'; ?>

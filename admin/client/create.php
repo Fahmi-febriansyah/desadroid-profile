@@ -1,238 +1,155 @@
 <?php
-$page_title = 'Tambah Klien';
+$page_title = 'Tambah Logo Klien';
 require_once '../../config/db.php';
+requireAdminAuth();
 require_once '../../config/upload.php';
-require_once '../includes/header.php';
+require_once '../../app/Core/Model.php';
+require_once '../../app/Models/ClientLogo.php';
+
+use App\Models\ClientLogo;
 
 $error = '';
-$success = '';
+$nextOrder = 1;
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($pdo) {
+    ClientLogo::ensureSchema($pdo);
+    try {
+        $maxOrder = (int)$pdo->query('SELECT COALESCE(MAX(sort_order), 0) FROM client_logos')->fetchColumn();
+        $nextOrder = $maxOrder + 1;
+    } catch (Exception $e) {
+        $nextOrder = 1;
+    }
+} else {
+    $error = 'Koneksi database belum tersedia.';
+}
+
+$name = '';
+$sector = '';
+$websiteUrl = '';
+$sortOrder = $nextOrder;
+$isActive = 1;
+
+if ($pdo && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!adminVerifyCsrf()) {
         $error = 'Token keamanan tidak valid. Silakan muat ulang halaman.';
     } else {
-        $client_name = trim($_POST['client_name'] ?? '');
-        $company = trim($_POST['company'] ?? '');
-        $message = trim($_POST['message'] ?? '');
-        $rating = max(1, min(5, intval($_POST['rating'] ?? 5)));
-        $image_url = '';
+        $name = trim((string)($_POST['name'] ?? ''));
+        $sector = trim((string)($_POST['sector'] ?? ''));
+        $websiteUrl = trim((string)($_POST['website_url'] ?? ''));
+        $sortOrder = max(0, intval($_POST['sort_order'] ?? $nextOrder));
+        $isActive = isset($_POST['is_active']) ? 1 : 0;
 
-        if (empty($client_name)) {
-            $error = 'Nama klien harus diisi!';
+        if ($name === '') {
+            $error = 'Nama perusahaan wajib diisi.';
+        } elseif ($websiteUrl !== '' && !preg_match('#^https?://#i', $websiteUrl)) {
+            $error = 'URL website harus diawali http:// atau https://';
+        } elseif (!isset($_FILES['logo']) || ($_FILES['logo']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            $error = 'Silakan pilih file gambar logo perusahaan.';
         } else {
-            try {
-                if (isset($_FILES['image']) && ($_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-                    $upload = uploadImage($_FILES['image'], 'uploads/testimonials');
-                    if ($upload['success']) {
-                        $image_url = $upload['url'];
-                    } else {
-                        $error = $upload['message'];
-                    }
+            $upload = uploadImage($_FILES['logo'], 'uploads/clients');
+            if (!$upload['success']) {
+                $error = $upload['message'];
+            } else {
+                $logoPath = 'uploads/clients/' . $upload['filename'];
+                try {
+                    $stmt = $pdo->prepare('
+                        INSERT INTO client_logos (name, sector, logo_url, website_url, sort_order, is_active)
+                        VALUES (?, ?, ?, ?, ?, ?)
+                    ');
+                    $stmt->execute([$name, $sector, $logoPath, $websiteUrl, $sortOrder, $isActive]);
+                    header('Location: ./list.php?saved=1');
+                    exit;
+                } catch (Exception $e) {
+                    deleteImage($upload['filename'], 'uploads/clients');
+                    $error = 'Gagal menyimpan data: ' . $e->getMessage();
                 }
-
-                if ($error === '') {
-                    $stmt = $pdo->prepare("
-                        INSERT INTO testimonials 
-                        (client_name, company, message, rating, image_url) 
-                        VALUES (?, ?, ?, ?, ?)
-                    ");
-
-                    $stmt->execute([
-                        $client_name,
-                        $company,
-                        $message,
-                        $rating,
-                        $image_url
-                    ]);
-
-                    $success = "Klien berhasil ditambahkan!";
-                    header("Refresh:2; url=list.php");
-                }
-            } catch(Exception $e){
-                $error = $e->getMessage();
             }
         }
     }
 }
+
+require_once '../includes/header.php';
 ?>
 
 <div class="page-header">
-<h2>Tambah Testimonial Klien</h2>
-<a href="list.php" class="btn btn-secondary">Kembali</a>
+    <div>
+        <h2>Tambah Logo Klien</h2>
+        <p style="color:var(--adm-muted);font-size:.88rem;margin-top:.2rem;">Logo yang diunggah akan langsung tampil di marquee Klien &amp; Mitra halaman beranda.</p>
+    </div>
+    <a href="./list.php" class="btn btn-secondary">Kembali</a>
 </div>
 
-<?php if($success): ?>
-<div class="alert success"><?= $success ?></div>
+<?php if ($error): ?>
+    <div class="alert alert-error"><?= htmlspecialchars($error) ?></div>
 <?php endif; ?>
 
-<?php if($error): ?>
-<div class="alert error"><?= $error ?></div>
-<?php endif; ?>
+<div class="adm-panel" style="padding:1.75rem;max-width:780px;">
+    <form method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
 
-<div class="form-card">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.15rem;margin-bottom:1.15rem;">
+            <div class="form-group" style="margin-bottom:0;">
+                <label style="display:block;font-weight:600;margin-bottom:.4rem;">Nama Perusahaan *</label>
+                <input type="text" name="name" value="<?= htmlspecialchars($name) ?>" placeholder="Contoh: PT. Warna Logistic" required maxlength="150" style="width:100%;">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label style="display:block;font-weight:600;margin-bottom:.4rem;">Sektor / Industri</label>
+                <input type="text" name="sector" value="<?= htmlspecialchars($sector) ?>" placeholder="Contoh: Logistik &amp; Armada" maxlength="120" style="width:100%;">
+            </div>
+        </div>
 
-<form method="POST" enctype="multipart/form-data">
-<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+        <div style="display:grid;grid-template-columns:1fr 180px;gap:1.15rem;margin-bottom:1.15rem;">
+            <div class="form-group" style="margin-bottom:0;">
+                <label style="display:block;font-weight:600;margin-bottom:.4rem;">Website Perusahaan (Opsional)</label>
+                <input type="url" name="website_url" value="<?= htmlspecialchars($websiteUrl) ?>" placeholder="https://perusahaan.com" maxlength="255" style="width:100%;">
+                <small style="display:block;margin-top:4px;color:var(--adm-muted);">Jika diisi, logo di marquee bisa diklik menuju website klien.</small>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label style="display:block;font-weight:600;margin-bottom:.4rem;">Urutan Tampil</label>
+                <input type="number" name="sort_order" value="<?= (int)$sortOrder ?>" min="0" max="999" style="width:100%;">
+            </div>
+        </div>
 
-<div class="grid">
+        <div class="form-group" style="margin-bottom:1.25rem;">
+            <label style="display:block;font-weight:600;margin-bottom:.4rem;">File Logo Perusahaan *</label>
+            <input type="file" name="logo" id="logoFileInput" accept="image/png,image/jpeg,image/webp,image/gif" required style="width:100%;">
+            <small style="display:block;margin-top:5px;color:var(--adm-muted);">Format: PNG (latar transparan disarankan), JPG, WEBP, atau GIF. Maksimal 5 MB.</small>
 
-<div class="form-group">
-<label>Nama Klien *</label>
-<input type="text" name="client_name" required>
+            <div id="logoPreviewWrap" style="margin-top:1rem;padding:1.25rem;border-radius:16px;background:linear-gradient(180deg,#fcfaf5,#f3efe4);border:1px dashed #cbd5e1;display:none;align-items:center;gap:1.25rem;flex-wrap:wrap;">
+                <div style="width:224px;height:108px;padding:16px 24px;border-radius:18px;background:#fff;border:1px solid rgba(15,27,51,.1);box-shadow:0 12px 24px -16px rgba(15,27,51,.25);display:flex;align-items:center;justify-content:center;">
+                    <img id="logoPreviewImg" src="" alt="Preview logo" style="max-width:100%;max-height:100%;object-fit:contain;display:block;">
+                </div>
+                <span style="font-size:.82rem;color:var(--adm-muted);">Pratinjau tampilan di kartu marquee beranda</span>
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:1.5rem;">
+            <label style="display:inline-flex;align-items:center;gap:.55rem;font-weight:600;cursor:pointer;">
+                <input type="checkbox" name="is_active" value="1" <?= $isActive ? 'checked' : '' ?> style="width:auto;">
+                <span>Aktif — tampilkan di marquee Klien beranda</span>
+            </label>
+        </div>
+
+        <div style="display:flex;gap:.75rem;">
+            <button type="submit" class="btn btn-primary">Simpan Logo Klien</button>
+            <a href="./list.php" class="btn btn-secondary">Batal</a>
+        </div>
+    </form>
 </div>
 
-<div class="form-group">
-<label>Perusahaan</label>
-<input type="text" name="company">
-</div>
-
-</div>
-
-<div class="grid">
-
-<div class="form-group">
-<label>Rating</label>
-<select name="rating">
-<option value="5">★★★★★ (Excellent)</option>
-<option value="4">★★★★ (Very Good)</option>
-<option value="3">★★★ (Good)</option>
-<option value="2">★★ (Fair)</option>
-<option value="1">★ (Poor)</option>
-</select>
-</div>
-
-<div class="form-group">
-<label>Logo Perusahaan / Foto Klien</label>
-<input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif">
-<small style="display:block;margin-top:4px;color:#64748b;">Unggah logo perusahaan (PNG/WEBP transparan disarankan) agar tampil otomatis di marquee Klien beranda.</small>
-</div>
-
-</div>
-
-<div class="form-group">
-<label>Pesan Testimonial</label>
-<textarea name="message" rows="5"></textarea>
-</div>
-
-<div class="btn-group">
-<button type="submit" class="btn primary">Simpan Testimonial</button>
-<a href="list.php" class="btn secondary">Batal</a>
-</div>
-
-</form>
-</div>
-
-<style>
-
-.form-card{
-background:white;
-padding:30px;
-border-radius:10px;
-box-shadow:0 4px 15px rgba(0,0,0,0.08);
-max-width:900px;
-margin:auto;
-}
-
-.grid{
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:20px;
-margin-bottom:20px;
-}
-
-.form-group{
-display:flex;
-flex-direction:column;
-}
-
-label{
-font-weight:600;
-margin-bottom:6px;
-color:#333;
-}
-
-input,select,textarea{
-padding:12px;
-border:1px solid #ddd;
-border-radius:6px;
-font-size:14px;
-transition:0.2s;
-}
-
-input:focus,select:focus,textarea:focus{
-border-color:#007bff;
-outline:none;
-box-shadow:0 0 0 2px rgba(0,123,255,0.1);
-}
-
-.btn-group{
-display:flex;
-gap:15px;
-margin-top:20px;
-}
-
-.btn{
-padding:12px 18px;
-border:none;
-border-radius:6px;
-cursor:pointer;
-text-decoration:none;
-font-weight:600;
-}
-
-.btn.primary{
-background:#007bff;
-color:white;
-}
-
-.btn.secondary{
-background:#e5e7eb;
-color:#333;
-}
-
-.alert{
-padding:12px;
-margin-bottom:20px;
-border-radius:6px;
-}
-
-.alert.success{
-background:#d1fae5;
-color:#065f46;
-}
-
-.alert.error{
-background:#fee2e2;
-color:#991b1b;
-}
-
-/* MOBILE */
-
-@media (max-width:768px){
-
-.form-card{
-padding:20px;
-}
-
-.grid{
-grid-template-columns:1fr;
-}
-
-.btn-group{
-flex-direction:column;
-}
-
-.btn{
-width:100%;
-text-align:center;
-}
-
-input,select,textarea{
-font-size:16px;
-}
-
-}
-
-</style>
+<script>
+document.getElementById('logoFileInput')?.addEventListener('change', function (e) {
+    const file = e.target.files && e.target.files[0];
+    const wrap = document.getElementById('logoPreviewWrap');
+    const img = document.getElementById('logoPreviewImg');
+    if (!file || !wrap || !img) return;
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+        img.src = ev.target.result;
+        wrap.style.display = 'flex';
+    };
+    reader.readAsDataURL(file);
+});
+</script>
 
 <?php require_once '../includes/footer.php'; ?>

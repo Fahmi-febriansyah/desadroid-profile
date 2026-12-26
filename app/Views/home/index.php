@@ -354,6 +354,45 @@ include __DIR__ . '/../partials/icons.php';
 </section>
 
 <!-- ============ KLIEN (PURE LOGO MARQUEE) ============ -->
+<?php
+$logoItems = [];
+$sectorList = [];
+foreach ((array)($clientLogos ?? []) as $row) {
+    $rawLogo = trim((string)($row['logo_url'] ?? ''));
+    if ($rawLogo === '') {
+        continue;
+    }
+    $brandName = trim((string)($row['name'] ?? 'Mitra Desadroid'));
+    $website = trim((string)($row['website_url'] ?? ''));
+    if ($website !== '' && !preg_match('#^https?://#i', $website)) {
+        $website = '';
+    }
+    $logoItems[] = [
+        'name' => $brandName !== '' ? $brandName : 'Mitra Desadroid',
+        'src'  => $assetUrl($rawLogo),
+        'url'  => $website,
+    ];
+    $sec = trim((string)($row['sector'] ?? ''));
+    if ($sec !== '' && !in_array($sec, $sectorList, true) && count($sectorList) < 6) {
+        $sectorList[] = $sec;
+    }
+}
+if (empty($sectorList)) {
+    $sectorList = ['Logistik & Armada', 'UMKM & Retail', 'IoT & Hardware', 'Event & Ticketing', 'Edukasi & POS'];
+}
+?>
+<?php if (!empty($logoItems)): ?>
+<?php
+$minPerHalf = 12;
+$repeatTimes = max(2, (int)ceil($minPerHalf / max(1, count($logoItems))));
+$marqueeHalf = [];
+for ($repIdx = 0; $repIdx < $repeatTimes; $repIdx++) {
+    foreach ($logoItems as $logoRow) {
+        $marqueeHalf[] = $logoRow;
+    }
+}
+$marqueeDuration = max(28, (int)round(count($marqueeHalf) * 2.6));
+?>
 <section id="clients" class="hx-section hx-clients">
     <div class="hx-container">
         <div class="hx-head hx-head-center" data-reveal>
@@ -361,91 +400,6 @@ include __DIR__ . '/../partials/icons.php';
             <h2>Dipercaya berbagai perusahaan &amp; brand berkembang</h2>
             <p>Dari UMKM hingga perusahaan logistik dan IoT industri yang mempercayakan sistem digitalnya bersama Desadroid.</p>
         </div>
-
-        <?php
-        $normalizeBrand = static function (string $name): string {
-            return preg_replace('/[^a-z0-9]+/', '', strtolower($name)) ?? '';
-        };
-
-        $logoItems = [];
-        $seenBrands = [];
-
-        // 1) Ambil logo perusahaan yang diunggah lewat Admin -> Klien
-        foreach ((array)($clientLogos ?? []) as $row) {
-            $rawImg = trim((string)($row['image_url'] ?? ''));
-            if ($rawImg === '') {
-                continue;
-            }
-            $brandLabel = trim((string)($row['company'] ?? ''));
-            $clientLabel = trim((string)($row['client_name'] ?? ''));
-            $displayName = ($clientLabel !== '' && (strlen($brandLabel) < 3 || stripos($clientLabel, $brandLabel) !== false))
-                ? $clientLabel
-                : ($brandLabel !== '' ? $brandLabel : $clientLabel);
-            if ($displayName === '') {
-                $displayName = 'Mitra Desadroid';
-            }
-
-            $key = $normalizeBrand($displayName);
-            $altKey = $normalizeBrand($brandLabel);
-            if (($key !== '' && isset($seenBrands[$key])) || ($altKey !== '' && isset($seenBrands[$altKey]))) {
-                continue;
-            }
-            if ($key !== '') {
-                $seenBrands[$key] = true;
-            }
-            if ($altKey !== '') {
-                $seenBrands[$altKey] = true;
-            }
-
-            $logoItems[] = [
-                'name' => $displayName,
-                'src'  => $assetUrl($rawImg),
-                'fallback' => '',
-            ];
-        }
-
-        // 2) Daftar logo perusahaan default (hanya ditambahkan jika belum ada dari DB)
-        $builtInLogos = [
-            ['name' => 'Intime Furniture',           'src' => 'src/img/clients/intime-furniture.png',       'keys' => ['intimefurniture', 'intime']],
-            ['name' => 'PT. Warna Logistic',         'src' => 'src/img/clients/warna-logistic.png',         'keys' => ['ptwarnalogistic', 'warnalogistic', 'wnlogistik']],
-            ['name' => 'PT. Tiga Teknologi Mandiri', 'src' => 'src/img/clients/tiga-teknologi-mandiri.svg', 'keys' => ['pttigateknologimandiri', 'tigateknologimandiri']],
-            ['name' => 'EventTix Organizer',         'src' => 'src/img/clients/eventtix.svg',               'keys' => ['eventtixorganizer', 'eventtix']],
-            ['name' => 'Codero Tech Academy',        'src' => 'src/img/clients/codero.svg',                 'keys' => ['coderotechacademy', 'codero']],
-            ['name' => 'Naungan Smart POS',          'src' => 'src/img/clients/naungan.svg',                'keys' => ['naungansmartpos', 'naungan']],
-        ];
-
-        foreach ($builtInLogos as $builtInItem) {
-            $exists = false;
-            foreach ($builtInItem['keys'] as $brandKey) {
-                if (isset($seenBrands[$brandKey])) {
-                    $exists = true;
-                    break;
-                }
-            }
-            if ($exists) {
-                continue;
-            }
-            foreach ($builtInItem['keys'] as $brandKey) {
-                $seenBrands[$brandKey] = true;
-            }
-            $logoItems[] = [
-                'name' => $builtInItem['name'],
-                'src'  => $assetUrl($builtInItem['src']),
-                'fallback' => '',
-            ];
-        }
-
-        // Pastikan tiap setengah lintasan marquee cukup panjang untuk layar ultrawide (seamless tanpa jeda)
-        $minPerHalf = 12;
-        $repeatTimes = max(2, (int)ceil($minPerHalf / max(1, count($logoItems))));
-        $marqueeHalf = [];
-        for ($repIdx = 0; $repIdx < $repeatTimes; $repIdx++) {
-            foreach ($logoItems as $logoRow) {
-                $marqueeHalf[] = $logoRow;
-            }
-        }
-        $marqueeDuration = max(28, (int)round(count($marqueeHalf) * 2.6));
-        ?>
 
         <div class="hx-logo-stage" data-reveal>
             <div class="hx-logo-stage-bar" aria-hidden="true">
@@ -458,9 +412,15 @@ include __DIR__ . '/../partials/icons.php';
                     <?php for ($loop = 0; $loop < 2; $loop++): ?>
                     <div class="hx-logo-set" <?= $loop ? 'aria-hidden="true"' : '' ?>>
                         <?php foreach ($marqueeHalf as $logo): ?>
+                        <?php if (!empty($logo['url'])): ?>
+                        <a href="<?= $e($logo['url']) ?>" target="_blank" rel="noopener noreferrer" class="hx-logo-card" title="<?= $e($logo['name']) ?>" aria-label="<?= $e($logo['name']) ?>">
+                            <img src="<?= $e($logo['src']) ?>" alt="<?= $e($logo['name']) ?>" loading="lazy" decoding="async" onerror="this.closest('.hx-logo-card').remove()">
+                        </a>
+                        <?php else: ?>
                         <div class="hx-logo-card" title="<?= $e($logo['name']) ?>">
                             <img src="<?= $e($logo['src']) ?>" alt="<?= $e($logo['name']) ?>" loading="lazy" decoding="async" onerror="this.closest('.hx-logo-card').remove()">
                         </div>
+                        <?php endif; ?>
                         <?php endforeach; ?>
                     </div>
                     <?php endfor; ?>
@@ -469,17 +429,16 @@ include __DIR__ . '/../partials/icons.php';
 
             <div class="hx-logo-stage-foot">
                 <ul class="hx-logo-sectors" aria-label="Sektor industri klien">
-                    <li>Logistik &amp; Armada</li>
-                    <li>UMKM &amp; Retail</li>
-                    <li>IoT &amp; Hardware</li>
-                    <li>Event &amp; Ticketing</li>
-                    <li>Edukasi &amp; POS</li>
+                    <?php foreach ($sectorList as $secLabel): ?>
+                    <li><?= $e($secLabel) ?></li>
+                    <?php endforeach; ?>
                 </ul>
                 <a href="#contact" class="hx-link hx-link-sm">Ingin bisnismu jadi mitra berikutnya? <?= $i('arrow', 15) ?></a>
             </div>
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 <!-- ============ ALUR KERJA ============ -->
 <section class="hx-section hx-process">
